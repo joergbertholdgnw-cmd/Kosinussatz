@@ -10,6 +10,8 @@
   const zahl = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: Math.abs(x) < 1 ? 4 : 2 }).replace(/\./g, " ").replace("-", "−");
   const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
   const istAuswahl = (t) => t.typ === "auswahl";
+  const istBegruendung = (t) => t.typ === "begruendung";
+  const PROFI = "Profi"; // Eingabe-Platzhalter für Teilaufgaben, die im Profi-Modus übersprungen wurden
   const mitEinheit = (x, e) => (e === "°" ? `${x}°` : e ? `${x} ${e}` : `${x}`);
 
   const LOB = ["Stark gerechnet!", "Richtig, weiter so!", "Genau!", "Sauber gelöst!", "Treffer!", "Das sitzt!"];
@@ -64,16 +66,30 @@
     return s;
   }
 
+  // Nächster Schritt: { a, neu }. neu = dieselbe Aufgabe noch einmal mit neuen Zahlen (Parallelaufgabe).
   function vorschlag() {
     const offen = AUFGABEN.filter((a) => !stand.aufgaben[a.id]?.abgeschlossen);
-    if (!offen.length) return null;
     const fertig = erledigt();
-    if (!fertig.length) return offen.find((a) => a.niveau === 1) || offen[0];
-    // Die Aufgaben bauen aufeinander auf: Standard ist die nächste offene Aufgabe in der Reihenfolge
-    const letzte = fertig.reduce((m, a) => ((stand.aufgaben[a.id].zeit || 0) > (stand.aufgaben[m.id].zeit || 0) ? a : m));
-    const p = auswertung(letzte).prozent;
-    if (p < 50) return offen.find((a) => a.niveau <= letzte.niveau) || offen[0];
-    return offen.find((a) => a.id > letzte.id) || offen[0];
+    if (fertig.length) {
+      const letzte = fertig.reduce((m, a) => ((stand.aufgaben[a.id].zeit || 0) > (stand.aufgaben[m.id].zeit || 0) ? a : m));
+      const st = stand.aufgaben[letzte.id];
+      // Unter 50 % (oder Lösungsweg angesehen): zuerst dieselbe Aufgabe mit neuen Zahlen, höchstens bis zum 3. Durchgang
+      if ((auswertung(letzte).prozent < 50 || auswertung(letzte).lw) && (st.durchgang || 1) < 3) return { a: letzte, neu: true };
+      if (!offen.length) return null;
+      // Die Aufgaben bauen aufeinander auf: Standard ist die nächste offene Aufgabe in der Reihenfolge
+      return { a: offen.find((a) => a.id > letzte.id) || offen[0], neu: false };
+    }
+    return offen.length ? { a: offen.find((a) => a.niveau === 1) || offen[0], neu: false } : null;
+  }
+  const vorschlagText = (v) => `${v.neu ? "Nochmal mit neuen Zahlen" : "Vorschlag"}: ${v.a.id}. ${esc(v.a.titel)} ${"★".repeat(v.a.niveau)}`;
+
+  // Aufgabe mit neuen Zahlen (nächster Zahlensatz) von vorn rechnen
+  async function neuRechnen(aid) {
+    if (!(await bestaetigen("Mit neuen Zahlen neu rechnen?", "Du rechnest die Aufgabe noch einmal von vorn, diesmal mit anderen Zahlen. Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.", "Ja, neu rechnen"))) return;
+    const durchgang = (stand.aufgaben[aid]?.durchgang || 1) + 1;
+    stand.aufgaben[aid] = { teile: {}, abgeschlossen: false, durchgang };
+    speichern();
+    zeigeAufgabe(aid);
   }
 
   // ───────────── Ansichten ─────────────
@@ -132,8 +148,8 @@
     if (!liste.length) { speichern(); return true; }
     const neueste = {};
     for (const e of liste) {
-      const a = AUFGABEN.find((x) => x.id === Number(e.aufgabe));
-      if (!a) continue;
+      if (!BAU[Number(e.aufgabe) - 1]) continue;
+      const a = aufgabeFuer(Number(e.aufgabe), e.durchgang);
       for (const t of e.teile || []) {
         const satz = a.teile.find((x) => x.id === t.id)?.satz;
         if ((!t.richtig || t.lw) && satz && WIEDERHOLUNG[satz].istSatz) stand.satzFehler[satz] = (stand.satzFehler[satz] || 0) + 1;
@@ -143,7 +159,8 @@
     }
     for (const [aid, n] of Object.entries(neueste)) {
       const teile = {};
-      for (const t of n.teile) teile[t.id] = { versuche: t.versuche, richtig: !!t.richtig, fertig: true, hilfen: t.hilfen || 0, eingaben: t.eingaben || [], lw: !!t.lw };
+      for (const t of n.teile) teile[t.id] = { versuche: t.versuche, richtig: !!t.richtig, fertig: true, hilfen: t.hilfen || 0, eingaben: t.eingaben || [], lw: !!t.lw,
+        verglichen: true, bewertung: t.richtig ? (t.versuche === 1 ? "ja" : "teils") : "nein" };
       stand.aufgaben[aid] = { teile, abgeschlossen: true, durchgang: n.durchgang, gesendet: true };
     }
     meilensteinePruefen(true);
@@ -172,7 +189,7 @@
           <h2>${fertig === 0 ? "Willkommen!" : fertig === ANZAHL ? "Alle Aufgaben geschafft!" : "Dein Fortschritt"}</h2>
           <p>${motivation(fertig)}</p>
           ${fertig ? `<p class="klein"><b>Schon bearbeitet:</b> Aufgabe ${erledigt().map((a) => a.id).sort((x, y) => x - y).join(", ")}</p>` : ""}
-          ${tipp ? `<button class="knopf haupt" data-aufgabe="${tipp.id}">Vorschlag: ${tipp.id}. ${esc(tipp.titel)} ${"★".repeat(tipp.niveau)}</button>` : ""}
+          ${tipp ? `<button class="knopf haupt" ${tipp.neu ? "data-neu" : "data-aufgabe"}="${tipp.a.id}">${vorschlagText(tipp)}</button>` : ""}
         </div>
       </section>`;
 
@@ -208,6 +225,7 @@
 
     app.innerHTML = html;
     app.querySelectorAll("[data-aufgabe]").forEach((b) => b.addEventListener("click", () => zeigeAufgabe(+b.dataset.aufgabe)));
+    app.querySelectorAll("[data-neu]").forEach((b) => b.addEventListener("click", () => neuRechnen(+b.dataset.neu)));
     app.querySelectorAll("[data-karte]").forEach((b) => b.addEventListener("click", () => zeigeKarte(b.dataset.karte)));
     document.getElementById("formeln").addEventListener("click", zeigeFormeln);
     document.getElementById("abmelden").addEventListener("click", abmelden);
@@ -222,9 +240,76 @@
     return `Du hast alle ${ANZAHL} Aufgaben bearbeitet. Wiederhole gern die, bei denen noch Punkte fehlen.`;
   }
 
+  // Teilaufgaben, die gerade angezeigt werden: im Profi-Modus nur die Endfrage mit eigenem Text und eigenen Hilfen
+  function sichtbareTeile(a) {
+    const st = aufgabenStand(a.id);
+    if (st.profi !== "aktiv" || !a.profi) return a.teile;
+    const ende = a.teile.find((t) => t.id === a.profi.teil);
+    return [Object.assign({}, ende, { text: a.profi.text, hilfen: a.profi.hilfen, profi: true })];
+  }
+
+  function zusatzHtml(a, st) {
+    let html = "";
+    if (a.profi && !st.profi && !st.abgeschlossen && !Object.keys(st.teile).length) {
+      html += `<div class="profi-angebot"><p><b>⚡ Profi-Modus:</b> Du fühlst dich sicher? Dann rechne nur die Endfrage, ohne Zwischenschritte. Ist sie richtig, zählt die ganze Aufgabe als gelöst. Klappt es nicht, rechnest du danach Schritt für Schritt weiter.</p>
+        <button class="knopf leise" id="profiStart" type="button">Profi-Modus starten</button></div>`;
+    }
+    if (st.profi === "aktiv") html += `<div class="profi-angebot"><p><b>⚡ Profi-Modus aktiv.</b> Du rechnest nur die Endfrage.</p><button class="knopf leise" id="profiEnde" type="button">Lieber Schritt für Schritt</button></div>`;
+    if (a.schaetzen && !st.abgeschlossen) {
+      const s = a.schaetzen, gew = st.schaetzung;
+      html += `<div class="schaetzen"><p><b>Erst schätzen:</b> ${s.frage}</p>
+        <div role="radiogroup" aria-label="Schätzung">${s.optionen.map((_, k) => (k + a.id + a.variante) % s.optionen.length).map((i) => `<label class="option"><input type="radio" name="schaetzung" value="${i}" ${gew === i ? "checked" : ""}> <span>${s.optionen[i]}</span></label>`).join("")}</div>
+        <p class="rueck ${gew === undefined ? "" : gew === s.richtig ? "gut" : "mittel"}" id="schaetzRueck">${gew === undefined ? "" : (gew === s.richtig ? "✓ Gut geschätzt! " : "Nicht ganz. ") + s.erklaerung}</p></div>`;
+    }
+    if (a.entdecken && a.entdecken.art === "gelenk") {
+      html += `<div class="entdecken"><h3>Ausprobieren: Öffne das Gelenk</h3>
+        <label class="klein" for="gelenkWinkel">Winkel γ = <output id="gelenkWert">60</output>°</label>
+        <input type="range" id="gelenkWinkel" min="20" max="170" step="1" value="60">
+        <div id="gelenkBild"></div>
+        <div class="balken-vergleich" aria-hidden="true">
+          <div><span>c</span><span class="balken"><span id="balkenC" class="mittel"></span></span></div>
+          <div><span>c bei 90°</span><span class="balken"><span id="balken90" class="gut"></span></span></div>
+        </div>
+        <p id="gelenkText" aria-live="polite"></p></div>`;
+    }
+    return html;
+  }
+
+  function verdrahteZusatz(a, st) {
+    document.getElementById("profiStart")?.addEventListener("click", () => { st.profi = "aktiv"; speichern(); zeigeAufgabe(a.id); });
+    document.getElementById("profiEnde")?.addEventListener("click", () => { st.profi = "beendet"; speichern(); zeigeAufgabe(a.id); });
+    app.querySelectorAll("input[name=schaetzung]").forEach((r) => r.addEventListener("change", () => {
+      const s = a.schaetzen, i = Number(r.value), feld = document.getElementById("schaetzRueck");
+      st.schaetzung = i;
+      speichern();
+      feld.className = "rueck " + (i === s.richtig ? "gut" : "mittel");
+      feld.textContent = (i === s.richtig ? "✓ Gut geschätzt! " : "Nicht ganz. ") + s.erklaerung;
+      ansagen(feld.textContent);
+    }));
+    const regler = document.getElementById("gelenkWinkel");
+    if (regler) {
+      const { a: sa, b: sb } = a.entdecken;
+      const laenge = (w) => Math.sqrt(sa * sa + sb * sb - 2 * sa * sb * Math.cos((w * Math.PI) / 180));
+      const zeichne = () => {
+        const w = Number(regler.value), c = laenge(w), c90 = laenge(90);
+        document.getElementById("gelenkBild").innerHTML = skizze({ art: "gelenk", a: sa, b: sb, gamma: w });
+        document.getElementById("balkenC").style.width = `${(100 * c) / (sa + sb)}%`;
+        document.getElementById("balken90").style.width = `${(100 * c90) / (sa + sb)}%`;
+        regler.setAttribute("aria-valuetext", `${w} Grad`);
+        document.getElementById("gelenkWert").textContent = w;
+        document.getElementById("gelenkText").textContent = w < 90
+          ? `γ = ${w}°: cos γ ist positiv. Von a² + b² wird etwas abgezogen, c ist kürzer als beim rechten Winkel.`
+          : w === 90 ? "γ = 90°: cos γ = 0. Es bleibt der Satz des Pythagoras: c² = a² + b²."
+          : `γ = ${w}°: cos γ ist negativ. Minus mal minus: Es wird etwas addiert, c ist länger als beim rechten Winkel.`;
+      };
+      regler.addEventListener("input", zeichne);
+      zeichne();
+    }
+  }
+
   function zeigeAufgabe(aid) {
-    const a = AUFGABEN.find((x) => x.id === aid);
-    aufgabenStand(aid);
+    const st = aufgabenStand(aid);
+    const a = aufgabeFuer(aid, st.durchgang);
     speichern();
 
     let html = `
@@ -235,19 +320,23 @@
       <article class="karte aufgabe">
         <p class="sterne gross">${sterne(a.niveau)} <span class="klein">${NIVEAUS[a.niveau]}</span></p>
         <h1>${a.id}. ${esc(a.titel)}</h1>
+        ${(st.durchgang || 1) > 1 ? `<p class="klein">${st.durchgang}. Durchgang · neue Zahlen (Zahlensatz ${a.zahlensatz})</p>` : ""}
         <div class="aufgabe-kopf">
           <p class="einleitung">${a.einleitung}</p>
           <figure class="skizze">${skizze(a.skizze)}<figcaption>Planfigur: gegeben schwarz, gesucht <span class="gesucht-farbe">farbig</span></figcaption></figure>
         </div>
         <p class="klein">Gib Zahlen ohne Einheit ein. Runde Längen und Winkel auf zwei Nachkommastellen, Kosinuswerte auf vier. Rechne mit ungerundeten Zwischenergebnissen weiter. Pro Rechenaufgabe hast du zwei Versuche, bei Auswahlfragen einen.</p>
         <p class="klein"><b>Punkte:</b> 2 Punkte für eine richtige Antwort im ersten Versuch, 1 Punkt im zweiten. Hilfen kosten keine Punkte. Den Lösungsweg kannst du dir vorher zeigen lassen, die Teilaufgabe zählt dann aber als nicht gelöst. Nach deiner Antwort kannst du ihn ohne Folgen nachlesen.</p>
+        ${zusatzHtml(a, st)}
         <ol class="teile">`;
-    for (const t of a.teile) html += `<li class="teil" id="teil-${t.id}">${teilHtml(a, t)}</li>`;
+    const teile = sichtbareTeile(a);
+    for (const t of teile) html += `<li class="teil" id="teil-${t.id}">${teilHtml(a, t)}</li>`;
     html += `</ol><div id="abschluss"></div></article>`;
     app.innerHTML = html;
     document.getElementById("zurueck").addEventListener("click", zeigeUebersicht);
     document.getElementById("formeln").addEventListener("click", zeigeFormeln);
-    for (const t of a.teile) verdrahteTeil(a, t);
+    for (const t of teile) verdrahteTeil(a, t);
+    verdrahteZusatz(a, st);
     abschlussPruefen(a);
     window.scrollTo(0, 0);
   }
@@ -260,7 +349,9 @@
     const ts = teilStand(a.id, t.id);
     let rueck = "";
     const letzte = ts.eingaben[ts.eingaben.length - 1];
-    if (ts.lw && ts.richtig) rueck = `<p class="rueck mittel">Richtig beantwortet, aber der Lösungsweg wurde angesehen. Die Teilaufgabe zählt als nicht gelöst.</p>`;
+    if (istBegruendung(t)) return begruendungHtml(a, t, ts);
+    if (letzte === PROFI) rueck = `<p class="rueck gut">✓ Im Profi-Modus übersprungen: Die Endfrage war richtig.</p>`;
+    else if (ts.lw && ts.richtig) rueck = `<p class="rueck mittel">Richtig beantwortet, aber der Lösungsweg wurde angesehen. Die Teilaufgabe zählt als nicht gelöst.</p>`;
     else if (ts.lw && !ts.versuche) rueck = `<p class="rueck mittel">👁 Lösungsweg angesehen. Die Teilaufgabe zählt als nicht gelöst. Rechne sie trotzdem einmal selbst nach!</p>`;
     else if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ Richtig${ts.versuche === 1 && !istAuswahl(t) ? " im ersten Versuch" : ""}: ${esc(antwortText(t, letzte))}</p>`;
     else if (ts.fertig && istAuswahl(t)) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig. Richtig ist: ${t.optionen[t.richtig]}</p>`;
@@ -304,8 +395,77 @@
       ${weg}`;
   }
 
+  // Begründungsaufgabe: eigene Antwort schreiben, mit der Musterlösung vergleichen, selbst einschätzen
+  const BEWERTUNG = { ja: "passt vollständig", teils: "passt teilweise", nein: "fehlt noch einiges" };
+  function begruendungHtml(a, t, ts) {
+    const hilfen = t.hilfen.slice(0, ts.hilfen).map((h, i) => `<p class="hilfe"><b>Hilfe ${i + 1}:</b> ${h}</p>`).join("");
+    const kopf = `<div class="teil-kopf"><b>${t.id})</b> <span class="sterne klein-sterne">${sterne(t.niveau)}</span></div><p>${t.text}</p>`;
+    if (!ts.verglichen) {
+      const hilfeKnopf = ts.hilfen < t.hilfen.length ? `<button class="knopf leise hilfe-knopf" type="button">💡 Hilfe ${ts.hilfen + 1}</button>` : "";
+      return `${kopf}${hilfen}<form class="eingabe begruendung">
+        <textarea rows="4" aria-label="Deine Begründung zu Teilaufgabe ${t.id}" placeholder="Deine Begründung in eigenen Worten …"></textarea>
+        <div class="knopfreihe"><button class="knopf haupt" type="submit">Mit Musterlösung vergleichen</button>${hilfeKnopf}</div></form>`;
+    }
+    const eigene = `<div class="eigene-antwort"><b>Deine Antwort:</b><br>${esc(ts.eingaben[0] || "")}</div>`;
+    const muster = `<div class="loesungsweg"><b>Musterlösung:</b><br>${t.weg}</div>
+      <p class="klein"><b>Prüfe, ob deine Antwort diese Punkte enthält:</b></p><ul class="kriterien">${t.kriterien.map((k) => `<li>${k}</li>`).join("")}</ul>`;
+    if (!ts.fertig) {
+      return `${kopf}${eigene}${muster}<p><b>Wie gut passt deine Antwort?</b></p>
+        <div class="knopfreihe">${Object.entries(BEWERTUNG).map(([k, v]) => `<button class="knopf leise" type="button" data-bewertung="${k}">${v[0].toUpperCase() + v.slice(1)}</button>`).join("")}</div>`;
+    }
+    const klasse = ts.bewertung === "ja" ? "gut" : ts.bewertung === "teils" ? "mittel" : "schlecht";
+    return `${kopf}${eigene}${muster}<p class="rueck ${klasse}">Deine Selbsteinschätzung: ${BEWERTUNG[ts.bewertung]}.${ts.bewertung === "ja" ? "" : " Lies die Musterlösung noch einmal und formuliere sie in eigenen Worten nach."}</p>`;
+  }
+
+  function verdrahteBegruendung(a, t, li) {
+    const ts = teilStand(a.id, t.id);
+    li.querySelector(".hilfe-knopf")?.addEventListener("click", () => { ts.hilfen++; speichern(); neuZeichnen(a, t, true); });
+    const form = li.querySelector("form");
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const feld = form.querySelector("textarea"), text = feld.value.trim();
+      if (text.length < 15) { feld.setCustomValidity("Schreib bitte mindestens einen ganzen Satz."); feld.reportValidity(); return; }
+      ts.eingaben = [text.slice(0, 500)];
+      ts.versuche = 1;
+      ts.verglichen = true;
+      speichern();
+      neuZeichnen(a, t);
+      ansagen("Musterlösung angezeigt. Vergleiche und schätze dich selbst ein.");
+    });
+    form?.querySelector("textarea").addEventListener("input", (e) => e.target.setCustomValidity(""));
+    li.querySelectorAll("[data-bewertung]").forEach((k) => k.addEventListener("click", () => {
+      ts.bewertung = k.dataset.bewertung;
+      ts.fertig = true;
+      ts.richtig = ts.bewertung !== "nein";
+      ts.versuche = ts.bewertung === "ja" ? 1 : 2;
+      if (!ts.richtig) satzFehler(t.satz);
+      speichern();
+      neuZeichnen(a, t);
+      ansagen(li.querySelector(".rueck")?.textContent || "");
+    }));
+  }
+
+  // Profi-Modus: Endfrage richtig → alle Zwischenschritte gelten als gelöst; sonst Schritt für Schritt weiter
+  function profiAuswerten(a, t) {
+    const st = aufgabenStand(a.id), ts = teilStand(a.id, t.id);
+    if (!ts.fertig) return false;
+    if (ts.richtig && !ts.lw) {
+      for (const x of a.teile) if (x.id !== t.id) Object.assign(teilStand(a.id, x.id), { versuche: 1, richtig: true, fertig: true, eingaben: [PROFI] });
+      st.profi = "geschafft";
+      toast("⚡ Profi! Die ganze Aufgabe ist gelöst.", 2600);
+    } else {
+      st.profi = "beendet";
+      delete st.teile[t.id]; // Endfrage später nach den Zwischenschritten noch einmal rechnen
+      toast("Kein Problem: Rechne jetzt Schritt für Schritt.", 2600);
+    }
+    speichern();
+    zeigeAufgabe(a.id);
+    return true;
+  }
+
   function verdrahteTeil(a, t) {
     const li = document.getElementById("teil-" + t.id);
+    if (istBegruendung(t)) return verdrahteBegruendung(a, t, li);
     li.querySelectorAll(".lw-knopf").forEach((k) => k.addEventListener("click", () => loesungswegZeigen(a, t)));
     const form = li.querySelector("form");
     if (!form) return;
@@ -336,6 +496,7 @@
         }
       }
       speichern();
+      if (t.profi && profiAuswerten(a, t)) return;
       neuZeichnen(a, t);
       ansagen(document.querySelector(`#teil-${t.id} .rueck`)?.textContent || "");
     });
@@ -358,7 +519,8 @@
       ts.fertig = true;
     }
     speichern();
-    neuZeichnen(a, t);
+    if (t.profi) { aufgabenStand(a.id).profi = "beendet"; speichern(); zeigeAufgabe(a.id); }
+    else neuZeichnen(a, t);
     const weg = document.querySelector(`#teil-${t.id} .loesungsweg`);
     weg?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (weg) ansagen(weg.textContent);
@@ -371,8 +533,8 @@
     const ts = teilStand(a.id, t.id);
     if (ts.fertig && !ts.lw) {
       const naechster = a.teile.find((x) => !teilStand(a.id, x.id).fertig);
-      if (naechster) document.querySelector(`#teil-${naechster.id} input`)?.focus();
-    } else if (fokus) li.querySelector("input")?.focus();
+      if (naechster) document.querySelector(`#teil-${naechster.id} input, #teil-${naechster.id} textarea`)?.focus();
+    } else if (fokus) li.querySelector("input, textarea")?.focus();
     abschlussPruefen(a);
   }
 
@@ -404,20 +566,15 @@
         <p>${satz}</p>
         <p class="klein" id="sendestatus">${st.gesendet ? "✓ Ergebnis wurde eingetragen." : "Ergebnis wird eingetragen …"}</p>
         <div class="knopfreihe">
-          ${naechste ? `<button class="knopf haupt" data-weiter="${naechste.id}">Weiter: ${naechste.id}. ${esc(naechste.titel)} ${"★".repeat(naechste.niveau)}</button>` : ""}
-          <button class="knopf leise" id="nochmal">Aufgabe neu rechnen</button>
+          ${naechste ? `<button class="knopf haupt" ${naechste.neu ? "data-neu" : "data-weiter"}="${naechste.a.id}">${naechste.neu ? vorschlagText(naechste) : `Weiter: ${naechste.a.id}. ${esc(naechste.a.titel)} ${"★".repeat(naechste.a.niveau)}`}</button>` : ""}
+          ${naechste?.neu && naechste.a.id === a.id ? "" : '<button class="knopf leise" id="nochmal">Mit neuen Zahlen neu rechnen</button>'}
           <button class="knopf leise" id="zurUebersicht">Zur Übersicht</button>
         </div>
       </section>`;
     box.querySelector("[data-weiter]")?.addEventListener("click", (e) => zeigeAufgabe(+e.currentTarget.dataset.weiter));
+    box.querySelector("[data-neu]")?.addEventListener("click", (e) => neuRechnen(+e.currentTarget.dataset.neu));
     document.getElementById("zurUebersicht").addEventListener("click", zeigeUebersicht);
-    document.getElementById("nochmal").addEventListener("click", async () => {
-      if (!(await bestaetigen("Aufgabe neu rechnen?", "Du rechnest die Aufgabe noch einmal von vorn. Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.", "Ja, neu rechnen"))) return;
-      const durchgang = (st.durchgang || 1) + 1;
-      stand.aufgaben[a.id] = { teile: {}, abgeschlossen: false, durchgang };
-      speichern();
-      zeigeAufgabe(a.id);
-    });
+    document.getElementById("nochmal")?.addEventListener("click", () => neuRechnen(a.id));
   }
 
   async function ergebnisSenden(a, ausw) {

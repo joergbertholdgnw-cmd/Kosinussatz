@@ -3,13 +3,27 @@
  *
  * Jede Aufgabe hat ein Niveau (1 = ★ Basis, 2 = ★★ Standard, 3 = ★★★ Expert),
  * jede Teilaufgabe zusätzlich ein eigenes Niveau.
- * satz: Welches Wissen die Teilaufgabe hauptsächlich prüft. Daraus entstehen
- * die Wiederholungshinweise (siehe WIEDERHOLUNG unten).
- * typ: "zahl" (Standard) oder "auswahl" (Antwortmöglichkeiten, ein Versuch).
+ *
+ * Parallelaufgaben: Jede Aufgabe hat mehrere Zahlensätze (varianten). Der erste Durchgang
+ * nutzt Zahlensatz A, „Mit neuen Zahlen neu rechnen“ den nächsten (B, C, dann wieder A).
+ * bau(v) erzeugt aus einem Zahlensatz Texte, Sollwerte, Lösungswege, Hilfen und Skizzen.
+ * pruefungen: Bedingungen, die jeder Zahlensatz erfüllen muss (z. B. „β ist stumpf“),
+ * damit Texte und Antwortmöglichkeiten stimmen. tools/pruefe-aufgaben.js prüft sie.
+ *
+ * Teilaufgaben:
+ * satz: Welches Wissen die Teilaufgabe hauptsächlich prüft (siehe WIEDERHOLUNG unten).
+ * typ: "zahl" (Standard), "auswahl" (Antwortmöglichkeiten, ein Versuch) oder
+ *      "begruendung" (freie Antwort, Vergleich mit einer Musterlösung und Selbsteinschätzung).
  * wert: exakter Sollwert (aus den Angaben berechnet, nicht gerundet).
- * weg: Lösungsweg. Die App zeigt ihn nur auf Wunsch („Zeige mir den Lösungsweg“);
- * die Teilaufgabe zählt dann als nicht gelöst.
- * skizze: Planfigur zur Aufgabe (siehe skizzen.js), Teilaufgaben können eine eigene haben.
+ * weg: Lösungsweg. Die App zeigt ihn vor der eigenen Antwort nur auf Wunsch („Zeige mir den
+ *      Lösungsweg“); die Teilaufgabe zählt dann als nicht gelöst.
+ * fehler: typische Fehlerwerte, die die App erkennt und benennt (siehe pruefen.js).
+ * skizze: Planfigur (siehe skizzen.js), Teilaufgaben können eine eigene haben.
+ *
+ * Zusätze einer Aufgabe:
+ * schaetzen: Schätzfrage vor dem Rechnen (ohne Wertung).
+ * profi: Profi-Modus, nur die Endfrage ohne Zwischenschritte (teil = id der Endfrage).
+ * entdecken: interaktive Darstellung (z. B. Schieberegler für den Winkel).
  */
 (function () {
   const wurzel = Math.sqrt;
@@ -20,522 +34,15 @@
   const acos = (x) => grad(Math.acos(x));
   const asin = (x) => grad(Math.asin(x));
   // Zahl für Lösungswege: Komma, schmales Leerzeichen als Tausendertrennung, echtes Minuszeichen
-  const z = (x, n = 2) => x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }).replace(/\./g, " ").replace("-", "−");
+  const z = (x, n = 2) => x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }).replace(/\./g, " ").replace("-", "−");
+  // Gegebene Zahl ohne überflüssige Nullen (7,32 statt 7,32 00; 36 statt 36,00)
+  const g = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: 4 }).replace(/\./g, " ").replace("-", "−");
 
   // Seite aus SWS und Winkel aus SSS
   const seite = (x, y, w) => wurzel(x * x + y * y - 2 * x * y * cos(w));
   const winkel = (x, y, gegen) => acos((x * x + y * y - gegen * gegen) / (2 * x * y));
 
-  // Zwischengrößen, die in mehreren Teilaufgaben gebraucht werden
-  const t2_c2 = 4 ** 2 + 6 ** 2 - 2 * 4 * 6 * cos(40);
-  const t4_cg = (5 ** 2 + 6 ** 2 - 7 ** 2) / (2 * 5 * 6);
-  const t4_g = acos(t4_cg), t4_a = winkel(6, 7, 5);
-  const t5_ab = seite(120, 150, 65);
-  const t6_b = seite(7, 5, 48);
-  const t6_ca = (t6_b ** 2 + 5 ** 2 - 7 ** 2) / (2 * t6_b * 5);
-  const t6_a = acos(t6_ca);
-  const t7_cb = (4 ** 2 + 7 ** 2 - 9 ** 2) / (2 * 4 * 7);
-  const t7_b = acos(t7_cb), t7_a = winkel(9, 7, 4);
-  const t8_d = seite(27, 36, 72);
-  const t9_g = winkel(6, 8, 11);
-  const t10_f = seite(8, 5, 55), t10_e = seite(8, 5, 125);
-  const t11_a = seite(4, 7, 40);
-  const t11_falsch = asin((7 * sin(40)) / t11_a);
-  const t11_g = winkel(t11_a, 4, 7);
-  const t12_ab = seite(850, 1240, 58);
-  const t12_A = winkel(850, t12_ab, 1240);
-  const t12_treff = (t12_ab * 6) / 14;
-  const t13_B = winkel(40, 25, 45), t13_D = winkel(30, 35, 45);
-  const t13_F1 = 0.5 * 40 * 25 * sin(t13_B), t13_F2 = 0.5 * 30 * 35 * sin(t13_D);
-  const t14_p = -2 * 8 * cos(35), t14_q = 8 ** 2 - 6 ** 2;
-  const t14_D = (t14_p / 2) ** 2 - t14_q;
-  const t14_c1 = -t14_p / 2 + wurzel(t14_D), t14_c2 = -t14_p / 2 - wurzel(t14_D);
-  const t15_tor = 7.32;
-  const t15_s = winkel(16, 19, t15_tor);
-  const t15_L = winkel(16, t15_tor, 19);
-  const t15_m = seite(16, t15_tor / 2, t15_L);
-
-  const AUFGABEN = [
-    // ───────────── ★ Basis ─────────────
-    {
-      id: 1, niveau: 1, titel: "Die dritte Seite", themen: ["SWS"],
-      einleitung: "Im Dreieck ABC sind b = 5 cm, c = 7 cm und der Winkel α = 60° gegeben. Der Winkel α liegt zwischen den beiden Seiten b und c, er wird von ihnen <b>eingeschlossen</b>.",
-      skizze: { seiten: [6.24, 5, 7], text: { a: "a = ?", b: "b = 5 cm", c: "c = 7 cm" }, winkel: { A: "60°" }, hervor: ["a"] },
-      teile: [
-        { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
-          text: "Welche Seite kannst du mit dem Kosinussatz aus b, c und α direkt berechnen?",
-          optionen: ["die Seite a, denn sie liegt dem Winkel α gegenüber", "keine, zuerst braucht man β aus dem Sinussatz", "die Seite a, aber nur wenn der Winkel α spitz ist"],
-          richtig: 0,
-          hilfen: ["Der Kosinussatz verbindet zwei Seiten, den Winkel zwischen ihnen und die dritte Seite.", "Schau in die Skizze: Welche Seite berührt den Punkt A nicht?"],
-          weg: "Der Winkel α wird von b und c eingeschlossen. Die Seite, die ihm gegenüberliegt, ist a.<br>Deshalb gilt a² = b² + c² − 2bc · cos α, und a ist die gesuchte Seite." },
-        { id: "b", niveau: 1, satz: "seite", einheit: "cm²",
-          text: "Berechne zuerst a² mit dem Kosinussatz a² = b² + c² − 2bc · cos α.",
-          wert: 5 ** 2 + 7 ** 2 - 2 * 5 * 7 * cos(60),
-          hilfen: ["Setze ein: a² = 5² + 7² − 2 · 5 · 7 · cos 60°.", "cos 60° = 0,5. Rechne zuerst 2 · 5 · 7 · 0,5 und ziehe das Ergebnis von 5² + 7² ab."],
-          weg: "a² = 5² + 7² − 2 · 5 · 7 · cos 60°<br>= 25 + 49 − 70 · 0,5<br>= 74 − 35 = 39 (cm²)" },
-        { id: "c", niveau: 1, satz: "seite", einheit: "cm",
-          text: "Berechne jetzt die Seite a.",
-          wert: wurzel(39),
-          hilfen: ["Der Kosinussatz liefert a², nicht a.", "Ziehe die Wurzel aus deinem Ergebnis von Teilaufgabe b."],
-          weg: "a = √39 ≈ 6,24 cm<br>Probe: a ist kleiner als b + c = 12 cm. ✔" }
-      ]
-    },
-    {
-      id: 2, niveau: 1, titel: "Welche Formel passt?", themen: ["SWS", "Formel"],
-      einleitung: "Im Dreieck ABC sind a = 4 cm, b = 6 cm und der eingeschlossene Winkel γ = 40° bekannt. Gesucht ist die Seite c.",
-      skizze: { seiten: [4, 6, 3.9], text: { a: "a = 4 cm", b: "b = 6 cm", c: "c = ?" }, winkel: { C: "40°" }, hervor: ["c"] },
-      teile: [
-        { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
-          text: "Welche Gleichung beschreibt die gesuchte Seite c richtig?",
-          optionen: ["c² = a² + b² − 2ab · cos γ", "c² = a² + b² − 2ab · cos α", "c = a + b − 2ab · cos γ", "c² = a² + c² − 2ac · cos γ"],
-          richtig: 0,
-          hilfen: ["Links steht das Quadrat der gesuchten Seite. Rechts stehen die Quadrate der beiden anderen Seiten.", "Der Winkel im Kosinussatz liegt immer der Seite links gegenüber, hier also γ."],
-          weg: "Gesucht ist c, gegeben sind die beiden anderen Seiten a und b und der Winkel γ zwischen ihnen.<br>Also: c² = a² + b² − 2ab · cos γ.<br>Die anderen Gleichungen enthalten den falschen Winkel, keine Quadrate oder die gesuchte Seite auf beiden Seiten." },
-        { id: "b", niveau: 1, satz: "seite", einheit: "cm²",
-          text: "Berechne c².",
-          wert: t2_c2,
-          hilfen: ["Setze ein: c² = 4² + 6² − 2 · 4 · 6 · cos 40°.", "Achte im Taschenrechner auf die Reihenfolge: Erst 2 · 4 · 6 · cos 40° berechnen, dann von 16 + 36 abziehen. Modus DEG!"],
-          weg: `c² = 4² + 6² − 2 · 4 · 6 · cos 40°<br>= 52 − 48 · ${z(cos(40), 4)}<br>≈ 52 − ${z(48 * cos(40))} ≈ ${z(t2_c2)} (cm²)` },
-        { id: "c", niveau: 1, satz: "seite", einheit: "cm",
-          text: "Berechne die Seite c.",
-          wert: wurzel(t2_c2),
-          hilfen: ["Wurzel ziehen nicht vergessen.", "Rechne mit dem ungerundeten Wert aus b weiter."],
-          weg: `c = √${z(t2_c2)} ≈ ${z(wurzel(t2_c2))} cm` },
-        { id: "d", niveau: 2, satz: "seite", einheit: "cm",
-          text: "Der Winkel wird verdoppelt: γ = 80°. Berechne c für diesen Fall.",
-          wert: seite(4, 6, 80),
-          hilfen: ["Rechne genauso wie in b und c, nur mit cos 80°.", "c² = 4² + 6² − 2 · 4 · 6 · cos 80°, danach die Wurzel ziehen."],
-          weg: `c² = 16 + 36 − 48 · cos 80° ≈ 52 − ${z(48 * cos(80))} ≈ ${z(seite(4, 6, 80) ** 2)}<br>c ≈ ${z(seite(4, 6, 80))} cm` },
-        { id: "e", niveau: 2, satz: "aufbau", typ: "auswahl",
-          text: "Vergleiche die Ergebnisse aus c und d. Wähle die zutreffende Aussage.",
-          optionen: ["c wird länger, aber nicht doppelt so lang", "c wird genau doppelt so lang wie bei 40°", "c wird mehr als doppelt so lang wie bei 40°"],
-          richtig: 0,
-          hilfen: ["Verdopple dein Ergebnis aus c und vergleiche mit d.", "Im Kosinussatz steht cos γ, nicht γ selbst. Der Kosinus wächst nicht gleichmäßig mit dem Winkel."],
-          weg: `Bei 40° ist c ≈ ${z(wurzel(t2_c2))} cm, das Doppelte wären ${z(2 * wurzel(t2_c2))} cm. Bei 80° ist c ≈ ${z(seite(4, 6, 80))} cm.<br>c wird also länger, aber nicht doppelt so lang: Seite und Winkel sind nicht proportional.` }
-      ]
-    },
-    {
-      id: 3, niveau: 1, titel: "Der Winkel öffnet sich", themen: ["SWS", "stumpfer Winkel"],
-      einleitung: "Zwei Stäbe mit den Längen a = 3 cm und b = 5 cm sind im Punkt C mit einem Gelenk verbunden. Öffnet man das Gelenk weiter, wird der Winkel γ größer. Wie verändert sich der Abstand c der beiden Stabenden?",
-      skizze: { seiten: [3, 5, 7], text: { a: "a = 3 cm", b: "b = 5 cm", c: "c = ?" }, winkel: { C: "γ" }, hervor: ["c"] },
-      teile: [
-        { id: "a", niveau: 1, satz: "seite", einheit: "cm",
-          text: "Berechne c für γ = 60°.",
-          wert: seite(3, 5, 60),
-          hilfen: ["c² = a² + b² − 2ab · cos γ", "cos 60° = 0,5"],
-          weg: "c² = 9 + 25 − 2 · 3 · 5 · 0,5 = 34 − 15 = 19<br>c = √19 ≈ 4,36 cm" },
-        { id: "b", niveau: 1, satz: "pythagoras", einheit: "cm",
-          text: "Berechne c für γ = 90°.",
-          wert: wurzel(34),
-          hilfen: ["cos 90° = 0. Was bleibt dann vom Kosinussatz übrig?", "Bei γ = 90° ist das Dreieck rechtwinklig: c² = a² + b²."],
-          weg: "cos 90° = 0, der hintere Term fällt weg: c² = 9 + 25 = 34 (Satz des Pythagoras!)<br>c = √34 ≈ 5,83 cm" },
-        { id: "c", niveau: 1, satz: "stumpf", einheit: "",
-          text: "Für γ = 120° brauchst du den Kosinus eines stumpfen Winkels. Bestimme cos 120° mit dem Taschenrechner.",
-          wert: cos(120),
-          hilfen: ["Taschenrechner auf DEG stellen und cos 120 eingeben.", "Der Kosinus eines stumpfen Winkels ist negativ. Das ist richtig so!"],
-          weg: "cos 120° = −0,5<br>Am Einheitskreis ist der Kosinus die x-Koordinate. Für Winkel zwischen 90° und 180° liegt der Punkt links von der y-Achse, deshalb ist der Wert negativ." },
-        { id: "d", niveau: 1, satz: "stumpf", einheit: "cm",
-          text: "Berechne c für γ = 120°.",
-          wert: seite(3, 5, 120),
-          hilfen: ["Setze cos 120° in den Kosinussatz ein. Achte auf das Vorzeichen!", "Minus mal minus ergibt plus: Der Term 2ab · cos γ wird hier addiert."],
-          weg: "c² = 9 + 25 − 2 · 3 · 5 · (−0,5) = 34 + 15 = 49<br>c = √49 = 7 cm" },
-        { id: "e", niveau: 2, satz: "stumpf", typ: "auswahl",
-          text: "Bei 120° ist c länger als bei 90°. Wähle die zutreffende Begründung.",
-          optionen: ["cos γ ist für stumpfe Winkel negativ, deshalb wird insgesamt etwas addiert.", "Die Seite c wächst proportional zum Winkel, und 120° ist mehr als 90°.", "Für stumpfe Winkel lautet die Formel c² = a² + b² + 2ab · cos γ."],
-          richtig: 0,
-          hilfen: ["Vergleiche deine Rechnungen in a, b und d: Was passiert jeweils mit dem Term 2ab · cos γ?", "Bei 60° wird etwas abgezogen, bei 90° nichts. Und bei 120°?"],
-          weg: "γ = 60°: cos γ > 0, es wird etwas abgezogen, c ist kleiner als beim rechten Winkel.<br>γ = 90°: cos γ = 0, es bleibt der Satz des Pythagoras.<br>γ = 120°: cos γ < 0, „minus mal minus“ – es wird addiert, c wird größer." }
-      ]
-    },
-    {
-      id: 4, niveau: 1, titel: "Winkel aus drei Seiten", themen: ["SSS"],
-      einleitung: "Von einem Dreieck kennt man nur die drei Seiten: a = 5 cm, b = 6 cm und c = 7 cm. Mit dem nach cos γ umgestellten Kosinussatz kannst du jetzt die Winkel berechnen.",
-      skizze: { seiten: [5, 6, 7], text: { a: "a = 5 cm", b: "b = 6 cm", c: "c = 7 cm" }, winkel: { A: "α", B: "β", C: "γ = ?" }, winkelHervor: ["C"] },
-      teile: [
-        { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
-          text: "Mit welcher Gleichung berechnest du cos γ?",
-          optionen: ["cos γ = (a² + b² − c²) / (2ab)", "cos γ = (a² + c² − b²) / (2ac)", "cos γ = (c² − a² − b²) / (2ab)"],
-          richtig: 0,
-          hilfen: ["Starte mit c² = a² + b² − 2ab · cos γ und stelle nach cos γ um.", "Im Zähler stehen die Quadrate der beiden Seiten, die γ einschließen, minus das Quadrat der gegenüberliegenden Seite."],
-          weg: "c² = a² + b² − 2ab · cos γ   | + 2ab · cos γ − c²<br>2ab · cos γ = a² + b² − c²   | : (2ab)<br>cos γ = (a² + b² − c²) / (2ab)" },
-        { id: "b", niveau: 1, satz: "winkel", einheit: "",
-          text: "Berechne den Wert von cos γ. Runde auf vier Nachkommastellen.",
-          wert: t4_cg,
-          hilfen: ["Setze ein: cos γ = (5² + 6² − 7²) / (2 · 5 · 6).", "Setze den Zähler und den Nenner jeweils in Klammern, wenn du alles auf einmal eintippst."],
-          weg: "cos γ = (25 + 36 − 49) / 60 = 12 / 60 = 0,2" },
-        { id: "c", niveau: 1, satz: "winkel", einheit: "°",
-          text: "Berechne den Winkel γ.",
-          wert: t4_g,
-          hilfen: ["Du kennst cos γ und suchst γ. Welche Taste macht den Kosinus „rückgängig“?", "γ = cos⁻¹(0,2), Taschenrechner im Modus DEG."],
-          weg: `γ = cos⁻¹(0,2) ≈ ${z(t4_g)}°` },
-        { id: "d", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Berechne den Winkel α auf dieselbe Weise.",
-          wert: t4_a,
-          hilfen: ["Vertausche zyklisch: Jetzt schließen b und c den Winkel α ein, a liegt gegenüber.", "cos α = (b² + c² − a²) / (2bc)"],
-          weg: `cos α = (36 + 49 − 25) / (2 · 6 · 7) = 60 / 84 ≈ ${z(60 / 84, 4)}<br>α ≈ ${z(t4_a)}°` },
-        { id: "e", niveau: 1, satz: "winkelsumme", einheit: "°",
-          text: "Bestimme den dritten Winkel β.",
-          wert: 180 - t4_g - t4_a,
-          hilfen: ["Für den letzten Winkel brauchst du keinen Kosinussatz mehr.", "Die Innenwinkel eines Dreiecks ergeben zusammen 180°."],
-          weg: `β = 180° − ${z(t4_g)}° − ${z(t4_a)}° ≈ ${z(180 - t4_g - t4_a)}°<br>Probe: Der größte Winkel γ liegt der längsten Seite c gegenüber. ✔` }
-      ]
-    },
-    {
-      id: 5, niveau: 1, titel: "Der Teich im Park", themen: ["Anwendung", "SWS"],
-      einleitung: "Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach B messen. Deshalb misst man von einem Punkt P am Ufer aus: PA = 120 m, PB = 150 m, und der Winkel ∠APB beträgt 65°.",
-      skizze: "teich",
-      teile: [
-        { id: "a", niveau: 1, satz: "satzwahl", typ: "auswahl",
-          text: "Welcher Fall liegt im Dreieck APB vor?",
-          optionen: ["SWS: zwei Seiten und der eingeschlossene Winkel", "SSS: alle drei Seiten des Dreiecks", "WSW: eine Seite und die zwei anliegenden Winkel", "SsW: zwei Seiten und ein anliegender Winkel"],
-          richtig: 0,
-          hilfen: ["Wo liegt der gemessene Winkel? Zwischen welchen Strecken?", "Der Winkel bei P liegt genau zwischen PA und PB."],
-          weg: "Gegeben sind PA, PB und der Winkel bei P. Er liegt zwischen den beiden Seiten. Das ist der Fall SWS, also hilft der Kosinussatz." },
-        { id: "b", niveau: 1, satz: "seite", einheit: "m",
-          text: "Berechne die Länge des Teiches AB.",
-          wert: t5_ab,
-          hilfen: ["Die gesuchte Strecke AB liegt dem Winkel bei P gegenüber.", "AB² = PA² + PB² − 2 · PA · PB · cos 65°"],
-          weg: `AB² = 120² + 150² − 2 · 120 · 150 · cos 65°<br>= 14 400 + 22 500 − 36 000 · ${z(cos(65), 4)}<br>≈ ${z(t5_ab ** 2, 0)}<br>AB ≈ ${z(t5_ab)} m` },
-        { id: "c", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Wer am Punkt A steht und zum Punkt B schaut, muss wissen, in welchem Winkel zur Strecke AP er peilen muss. Berechne den Winkel bei A im Dreieck APB.",
-          wert: winkel(120, t5_ab, 150),
-          hilfen: ["Jetzt kennst du alle drei Seiten. Welche Seite liegt dem Winkel bei A gegenüber?", "cos A = (PA² + AB² − PB²) / (2 · PA · AB)"],
-          weg: `cos A = (120² + ${z(t5_ab)}² − 150²) / (2 · 120 · ${z(t5_ab)}) ≈ ${z((120 ** 2 + t5_ab ** 2 - 150 ** 2) / (240 * t5_ab), 4)}<br>Winkel bei A ≈ ${z(winkel(120, t5_ab, 150))}°` }
-      ]
-    },
-
-    // ───────────── ★★ Standard ─────────────
-    {
-      id: 6, niveau: 2, titel: "Ein Dreieck komplett berechnen", themen: ["SWS", "Lösungsschema"],
-      einleitung: "Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehlenden Stücke nach dem Lösungsschema: dritte Seite, zweiter Winkel, dritter Winkel.",
-      skizze: { seiten: [7, t6_b, 5], text: { a: "a = 7 cm", b: "b = ?", c: "c = 5 cm" }, winkel: { B: "48°" }, hervor: ["b"] },
-      teile: [
-        { id: "a", niveau: 1, satz: "seite", einheit: "cm",
-          text: "Berechne die Seite b.",
-          wert: t6_b,
-          hilfen: ["β wird von a und c eingeschlossen. Gesucht ist die Seite gegenüber von β.", "b² = a² + c² − 2ac · cos β"],
-          weg: `b² = 7² + 5² − 2 · 7 · 5 · cos 48°<br>= 74 − 70 · ${z(cos(48), 4)} ≈ ${z(t6_b ** 2)}<br>b ≈ ${z(t6_b)} cm` },
-        { id: "b", niveau: 2, satz: "satzwahl", typ: "auswahl",
-          text: "Welches Vorgehen ist für den nächsten Schritt am sichersten?",
-          optionen: ["α mit dem Kosinussatz: α liegt der längsten Seite gegenüber und könnte stumpf sein", "α mit dem Sinussatz: Mit b und β ist ein vollständiges Paar bekannt, das genügt", "α mit dem Sinussatz: sin⁻¹ liefert auch stumpfe Winkel, wenn DEG eingestellt ist"],
-          richtig: 0,
-          hilfen: ["Welche Seite ist jetzt die längste: a, b oder c?", "Nur der Winkel gegenüber der längsten Seite kann stumpf sein. Die Taste sin⁻¹ liefert aber nur Winkel bis 90°."],
-          weg: `Die längste Seite ist a = 7 cm (b ≈ ${z(t6_b)} cm, c = 5 cm). Nur α kann stumpf sein.<br>Der Kosinussatz liefert auch stumpfe Winkel eindeutig, deshalb berechnet man α am sichersten damit.` },
-        { id: "c", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Berechne den Winkel α.",
-          wert: t6_a,
-          hilfen: ["cos α = (b² + c² − a²) / (2bc)", "Rechne mit dem ungerundeten Wert von b aus Teilaufgabe a."],
-          weg: `cos α = (b² + 5² − 7²) / (2 · b · 5) ≈ (${z(t6_b ** 2)} + 25 − 49) / (10 · ${z(t6_b, 4)}) ≈ ${z(t6_ca, 4)}<br>α ≈ ${z(t6_a)}° (knapp spitz)` },
-        { id: "d", niveau: 1, satz: "winkelsumme", einheit: "°",
-          text: "Berechne den Winkel γ.",
-          wert: 180 - 48 - t6_a,
-          hilfen: ["Zwei Winkel kennst du schon.", "Winkelsumme: α + β + γ = 180°"],
-          weg: `γ = 180° − 48° − ${z(t6_a)}° ≈ ${z(180 - 48 - t6_a)}°<br>Probe: Der kürzesten Seite c = 5 cm liegt der kleinste Winkel γ gegenüber, der längsten Seite a der größte Winkel α. ✔` },
-        { id: "e", niveau: 2, satz: "seite", typ: "auswahl",
-          text: `Jonas hat für b ungefähr ${z(wurzel(4 * cos(48)))} cm herausbekommen. Er hat (7² + 5² − 2 · 7 · 5) · cos 48° gerechnet und daraus die Wurzel gezogen. Wähle die zutreffende Beschreibung seines Fehlers.`,
-          optionen: ["Er hat die Klammer falsch gesetzt: Nur 2 · 7 · 5 · cos 48° wird abgezogen.", "Er hat die Wurzel zu früh gezogen: erst √(7² + 5²), dann den Rest abziehen.", "Er hat richtig gerechnet, nur der Taschenrechner stand auf RAD statt DEG."],
-          richtig: 0,
-          hilfen: ["Vergleiche Jonas' Eingabe genau mit dem Kosinussatz b² = a² + c² − 2ac · cos β.", "Im Kosinussatz ist 2ac · cos β ein Produkt, das als Ganzes abgezogen wird."],
-          weg: `Jonas: (49 + 25 − 70) · cos 48° = 4 · ${z(cos(48), 4)} ≈ ${z(4 * cos(48))}, Wurzel ≈ ${z(wurzel(4 * cos(48)))}. Das ist zu klein.<br>Richtig: b² = 49 + 25 − (70 · cos 48°). Das Produkt 2 · 7 · 5 · cos 48° wird als Ganzes abgezogen, deshalb gehören 7² + 5² nicht mit in die Klammer.` }
-      ]
-    },
-    {
-      id: 7, niveau: 2, titel: "Der stumpfe Winkel versteckt sich", themen: ["SSS", "stumpfer Winkel"],
-      einleitung: "Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei Winkel.",
-      skizze: { seiten: [4, 9, 7], text: { a: "a = 4 cm", b: "b = 9 cm", c: "c = 7 cm" }, winkel: { A: "α", B: "β", C: "γ" } },
-      teile: [
-        { id: "a", niveau: 2, satz: "satzwahl", typ: "auswahl",
-          text: "Du willst nur einen Winkel mit dem Kosinussatz berechnen und danach mit dem Sinussatz weiterrechnen. Mit welchem Winkel fängst du an?",
-          optionen: ["mit β, denn β liegt der längsten Seite gegenüber und kann stumpf sein", "mit α, denn α liegt der kürzesten Seite gegenüber und ist leicht zu rechnen", "egal, denn der Sinussatz liefert danach jeden Winkel eindeutig"],
-          richtig: 0,
-          hilfen: ["Welcher Winkel könnte stumpf sein?", "Der größte Winkel liegt der längsten Seite gegenüber. Bestimmt man ihn zuerst, sind die beiden anderen sicher spitz."],
-          weg: "Die längste Seite ist b = 9 cm. Ihr gegenüber liegt der größte Winkel β. Nur er kann stumpf sein, deshalb beginnt man mit ihm." },
-        { id: "b", niveau: 2, satz: "winkel", einheit: "",
-          text: "Berechne cos β. Runde auf vier Nachkommastellen.",
-          wert: t7_cb,
-          hilfen: ["β wird von a und c eingeschlossen.", "cos β = (a² + c² − b²) / (2ac)"],
-          weg: `cos β = (16 + 49 − 81) / (2 · 4 · 7) = −16 / 56 ≈ ${z(t7_cb, 4)}<br>Der Wert ist negativ: β ist stumpf.` },
-        { id: "c", niveau: 2, satz: "stumpf", einheit: "°",
-          text: "Berechne β.",
-          wert: t7_b,
-          hilfen: ["β = cos⁻¹(Ergebnis aus b)", "Ein negativer Kosinus gehört zu einem Winkel zwischen 90° und 180°. Der Taschenrechner liefert ihn direkt."],
-          weg: `β = cos⁻¹(${z(t7_cb, 4)}) ≈ ${z(t7_b)}°` },
-        { id: "d", niveau: 2, satz: "stumpf", typ: "auswahl",
-          text: "Mia hat so gerechnet: 81 = 16 + 49 − 56 · cos β ⇒ 81 − 65 = 56 · cos β ⇒ cos β ≈ 0,29 ⇒ β ≈ 73,4°. Wähle die zutreffende Beschreibung ihres Fehlers.",
-          optionen: ["Vorzeichenfehler: Aus 81 = 65 − 56 · cos β folgt 16 = −56 · cos β, also cos β < 0.", "Reihenfolge: Sie hätte zuerst durch 56 teilen und erst dann 65 abziehen müssen.", "Kein Fehler: Mit dem Kosinussatz berechnete Winkel sind nie größer als 90°."],
-          richtig: 0,
-          hilfen: ["Prüfe den zweiten Umformungsschritt: Was passiert mit dem Minuszeichen vor 56 · cos β?", "Schon vorher erkennbar: 9² = 81 ist größer als 4² + 7² = 65. Was bedeutet das für β?"],
-          weg: "Aus 81 = 65 − 56 · cos β folgt 81 − 65 = −56 · cos β, also cos β = −16/56 ≈ −0,29. Mia hat das Minuszeichen verloren.<br>Schon vor dem Rechnen erkennbar: 81 > 65, also ist β stumpf und cos β muss negativ sein." },
-        { id: "e", niveau: 2, satz: "sinussatz", einheit: "°",
-          text: "Berechne α mit dem Sinussatz.",
-          wert: t7_a,
-          hilfen: ["Du kennst jetzt ein vollständiges Paar: die Seite b und ihren Gegenwinkel β. Welche Seite liegt α gegenüber?", "sin α = a · sin β / b"],
-          weg: `sin α = 4 · sin ${z(t7_b)}° / 9 ≈ ${z((4 * sin(t7_b)) / 9, 4)}<br>α ≈ ${z(t7_a)}°<br>α liegt nicht der längsten Seite gegenüber und ist deshalb sicher spitz. sin⁻¹ liefert also den richtigen Winkel.` },
-        { id: "f", niveau: 1, satz: "winkelsumme", einheit: "°",
-          text: "Bestimme γ.",
-          wert: 180 - t7_b - t7_a,
-          hilfen: ["Den letzten Winkel bekommst du ohne Kosinussatz.", "γ = 180° − α − β"],
-          weg: `γ = 180° − ${z(t7_b)}° − ${z(t7_a)}° ≈ ${z(180 - t7_b - t7_a)}°` }
-      ]
-    },
-    {
-      id: 8, niveau: 2, titel: "Zwei Schiffe verlassen den Hafen", themen: ["Anwendung", "SWS"],
-      einleitung: "Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kurse schließen einen Winkel von 72° ein. Die Fähre fährt mit 24 km/h, das Segelboot mit 18 km/h.",
-      skizze: "schiffe",
-      teile: [
-        { id: "a", niveau: 1, satz: "sachrechnen", einheit: "km",
-          text: "Berechne die Strecke, die die Fähre nach 1,5 Stunden zurückgelegt hat.",
-          wert: 36,
-          hilfen: ["Weg = Geschwindigkeit · Zeit", "24 km/h · 1,5 h"],
-          weg: "s = 24 km/h · 1,5 h = 36 km" },
-        { id: "b", niveau: 1, satz: "sachrechnen", einheit: "km",
-          text: "Berechne die Strecke, die das Segelboot nach 1,5 Stunden zurückgelegt hat.",
-          wert: 27,
-          hilfen: ["Wie in a, nur mit der anderen Geschwindigkeit.", "18 km/h · 1,5 h"],
-          weg: "s = 18 km/h · 1,5 h = 27 km" },
-        { id: "c", niveau: 2, satz: "seite", einheit: "km",
-          text: "Berechne die Entfernung der beiden Schiffe nach 1,5 Stunden.",
-          wert: t8_d,
-          hilfen: ["Zeichne das Dreieck aus Hafen und den beiden Schiffen. Welcher Fall liegt vor?", "Der Winkel von 72° liegt zwischen den beiden Strecken aus a und b. Die Entfernung liegt ihm gegenüber."],
-          weg: `d² = 27² + 36² − 2 · 27 · 36 · cos 72°<br>= 2025 − 1944 · ${z(cos(72), 4)} ≈ ${z(t8_d ** 2)}<br>d ≈ ${z(t8_d)} km` },
-        { id: "d", niveau: 2, satz: "seite", einheit: "km",
-          text: "Berechne die Entfernung nach 3 Stunden. Überlege zuerst, ob du überhaupt neu rechnen musst.",
-          wert: 2 * t8_d,
-          hilfen: ["Nach doppelter Zeit sind beide Strecken doppelt so lang, der Winkel bleibt gleich.", "Das neue Dreieck ist eine Vergrößerung des alten mit dem Faktor 2."],
-          weg: `Nach 3 h: 54 km und 72 km, Winkel weiterhin 72°. Das Dreieck ist mit dem Faktor 2 vergrößert, also auch die Entfernung:<br>d ≈ 2 · ${z(t8_d)} ≈ ${z(2 * t8_d)} km<br>(Probe mit dem Kosinussatz: d² = 54² + 72² − 2 · 54 · 72 · cos 72° liefert denselben Wert.)` }
-      ]
-    },
-    {
-      id: 9, niveau: 2, titel: "Spitz, recht, stumpf – oder gar kein Dreieck?", themen: ["SSS", "Dreiecksart", "Dreiecksungleichung"],
-      einleitung: "Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es spitz-, recht- oder stumpfwinklig ist, und zwar zunächst ohne einen Winkel auszurechnen.",
-      skizze: { seiten: [6, 8, 11], text: { a: "6 cm", b: "8 cm", c: "11 cm" }, winkel: { C: "γ" } },
-      teile: [
-        { id: "a", niveau: 1, satz: "rechnen", einheit: "cm²",
-          text: "Berechne die Differenz: Quadrat der längsten Seite minus die Summe der Quadrate der beiden kürzeren Seiten.",
-          wert: 11 ** 2 - 6 ** 2 - 8 ** 2,
-          hilfen: ["Die längste Seite ist 11 cm, die beiden kürzeren sind 6 cm und 8 cm.", "Rechne 11² − (6² + 8²)."],
-          weg: "11² − (6² + 8²) = 121 − 100 = 21 (cm²)" },
-        { id: "b", niveau: 2, satz: "stumpf", typ: "auswahl",
-          text: "Entscheide mithilfe von a, welche Art von Dreieck vorliegt.",
-          optionen: ["stumpfwinklig, denn 11² ist größer als 6² + 8²", "spitzwinklig, denn 11 ist kleiner als 6 + 8", "rechtwinklig, denn 11² ist fast so groß wie 6² + 8²"],
-          richtig: 0,
-          hilfen: ["Im Kosinussatz c² = a² + b² − 2ab · cos γ entscheidet cos γ, ob c² größer oder kleiner als a² + b² ist.", "Ist c² größer als a² + b², dann muss 2ab · cos γ negativ sein. Wann ist der Kosinus negativ?"],
-          weg: "121 > 100, also c² > a² + b².<br>Dann muss −2ab · cos γ positiv sein, also cos γ < 0. Ein negativer Kosinus gehört zu einem stumpfen Winkel: Das Dreieck ist stumpfwinklig." },
-        { id: "c", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Bestätige dein Ergebnis: Berechne den Winkel γ gegenüber der 11-cm-Seite.",
-          wert: t9_g,
-          hilfen: ["Stelle den Kosinussatz nach cos γ um. Welche Seite steht im Zähler mit Minus?", "Den Zähler kennst du schon aus a (Vorzeichen beachten), im Nenner steht 2 · 6 · 8."],
-          weg: `cos γ = (6² + 8² − 11²) / (2 · 6 · 8) = −21 / 96 ≈ ${z(-21 / 96, 4)}<br>γ ≈ ${z(t9_g)}° (stumpf ✔)` },
-        { id: "d", niveau: 3, satz: "pythagoras", einheit: "cm",
-          text: "Die Seiten 6 cm und 8 cm bleiben. Berechne, wie lang die dritte Seite höchstens sein darf, damit das Dreieck nicht stumpfwinklig ist.",
-          wert: 10,
-          hilfen: ["Der Grenzfall zwischen spitz und stumpf ist der rechte Winkel.", "Was wird aus dem Kosinussatz, wenn γ = 90° ist?"],
-          weg: "Grenzfall γ = 90°: c² = 6² + 8² = 100, also c = 10 cm.<br>Ist die dritte Seite höchstens 10 cm lang, ist der Winkel ihr gegenüber nicht stumpf.<br>Achtung, es gibt auch eine untere Grenze: Ist die dritte Seite kürzer als √(8² − 6²) = √28 ≈ 5,29 cm, wird der Winkel gegenüber der 8-cm-Seite stumpf. Nicht stumpfwinklig ist das Dreieck also für √28 cm ≤ x ≤ 10 cm." },
-        { id: "e", niveau: 2, satz: "winkel", einheit: "",
-          text: "Lea will ein Dreieck mit den Seiten 8 cm, 3 cm und 4 cm berechnen. Berechne den Kosinus des Winkels gegenüber der 8-cm-Seite. Runde auf vier Nachkommastellen.",
-          wert: (3 ** 2 + 4 ** 2 - 8 ** 2) / (2 * 3 * 4),
-          hilfen: ["Der Winkel gegenüber 8 cm wird von den Seiten 3 cm und 4 cm eingeschlossen.", "cos = (3² + 4² − 8²) / (2 · 3 · 4). Erschrick nicht über das Ergebnis!"],
-          weg: "cos = (9 + 16 − 64) / 24 = −39 / 24 = −1,625" },
-        { id: "f", niveau: 2, satz: "winkel", typ: "auswahl",
-          text: "Der Taschenrechner meldet bei cos⁻¹(−1,625) einen Fehler. Wähle die zutreffende Erklärung.",
-          optionen: ["Es gibt kein solches Dreieck, denn 3 cm + 4 cm ist kürzer als 8 cm.", "Der Winkel ist größer als 180°, das Dreieck ist also überstumpf.", "Der Winkel ist stumpf, man muss ihn mit dem Sinussatz bestimmen."],
-          richtig: 0,
-          hilfen: ["Der Kosinus liegt immer zwischen −1 und 1. Was bedeutet ein Wert außerhalb?", "Versuche, das Dreieck mit Zirkel und Lineal zu zeichnen: Reichen 3 cm und 4 cm, um die Enden der 8-cm-Strecke zu verbinden?"],
-          weg: "Ein Kosinuswert kleiner als −1 ist unmöglich. Geometrisch: 3 cm + 4 cm = 7 cm < 8 cm, die beiden kurzen Seiten treffen sich nicht. Die Dreiecksungleichung ist verletzt: Jede Seite muss kürzer sein als die Summe der beiden anderen." }
-      ]
-    },
-    {
-      id: 10, niveau: 2, titel: "Diagonalen im Parallelogramm", themen: ["Parallelogramm", "SWS"],
-      einleitung: "Ein Parallelogramm ABCD hat die Seiten AB = 8 cm und AD = 5 cm. Der Winkel bei A beträgt 55°. Gesucht sind die beiden Diagonalen f = BD und e = AC.",
-      skizze: "parallelogramm",
-      teile: [
-        { id: "a", niveau: 1, satz: "winkelsumme", einheit: "°",
-          text: "Bestimme den Innenwinkel des Parallelogramms bei B.",
-          wert: 125,
-          hilfen: ["Im Parallelogramm ergeben zwei benachbarte Winkel zusammen 180°.", "Winkel bei B = 180° − Winkel bei A"],
-          weg: "Benachbarte Winkel im Parallelogramm ergänzen sich zu 180°: 180° − 55° = 125°." },
-        { id: "b", niveau: 2, satz: "seite", einheit: "cm",
-          text: "Berechne die kurze Diagonale f = BD.",
-          wert: t10_f,
-          hilfen: ["Betrachte das Dreieck ABD. Welcher Winkel liegt zwischen AB und AD?", "f² = 8² + 5² − 2 · 8 · 5 · cos 55°"],
-          weg: `Dreieck ABD: f² = 8² + 5² − 2 · 8 · 5 · cos 55°<br>= 89 − 80 · ${z(cos(55), 4)} ≈ ${z(t10_f ** 2)}<br>f ≈ ${z(t10_f)} cm`,
-          skizze: "parallelogramm_f" },
-        { id: "c", niveau: 2, satz: "stumpf", einheit: "cm",
-          text: "Berechne die lange Diagonale e = AC.",
-          wert: t10_e,
-          hilfen: ["Betrachte das Dreieck ABC. Die Seite BC ist so lang wie AD.", "Im Dreieck ABC liegt der Winkel aus Teilaufgabe a zwischen AB und BC."],
-          weg: `Dreieck ABC mit BC = 5 cm und dem Winkel 125° bei B:<br>e² = 8² + 5² − 2 · 8 · 5 · cos 125°<br>= 89 − 80 · (${z(cos(125), 4)}) ≈ ${z(t10_e ** 2)}<br>e ≈ ${z(t10_e)} cm`,
-          skizze: "parallelogramm_e" },
-        { id: "d", niveau: 2, satz: "rechnen", einheit: "cm²",
-          text: "Berechne e² + f².",
-          wert: t10_e ** 2 + t10_f ** 2,
-          hilfen: ["Nimm die ungerundeten Werte aus b und c.", "Quadriere e und f und addiere. Oder schau dir die Zeilen e² = … und f² = … aus b und c an."],
-          weg: `e² + f² ≈ ${z(t10_e ** 2)} + ${z(t10_f ** 2)} = 178` },
-        { id: "e", niveau: 3, satz: "stumpf", typ: "auswahl",
-          text: "Es fällt auf: e² + f² = 178 = 2 · (8² + 5²). Wähle die zutreffende Aussage.",
-          optionen: ["In jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Terme aufheben.", "Nur hier, weil 55° und 125° zusammen genau 180° ergeben; sonst klappt das nicht.", "In jedem Viereck, weil die Diagonalen es immer in vier Teildreiecke zerlegen."],
-          richtig: 0,
-          hilfen: ["Die beiden Winkel im Parallelogramm sind α und 180° − α. Wie hängen ihre Kosinuswerte zusammen?", "Schreibe allgemein e² = a² + b² − 2ab · cos(180° − α) und f² = a² + b² − 2ab · cos α und addiere."],
-          weg: "f² = a² + b² − 2ab · cos α und e² = a² + b² − 2ab · cos(180° − α) = a² + b² + 2ab · cos α.<br>Beim Addieren heben sich die Kosinus-Terme auf: e² + f² = 2 · (a² + b²). Das gilt für jedes Parallelogramm (Parallelogrammgleichung)." }
-      ]
-    },
-
-    // ───────────── ★★★ Expert ─────────────
-    {
-      id: 11, niveau: 3, titel: "Die Taschenrechner-Falle", themen: ["Fehlersuche", "Sinussatz"],
-      einleitung: "Im Dreieck ABC sind b = 4 cm, c = 7 cm und α = 40° gegeben. Tom berechnet zuerst a mit dem Kosinussatz und danach den Winkel γ mit dem Sinussatz. Sein Ergebnis für γ passt aber nicht zum Dreieck.",
-      skizze: { seiten: [t11_a, 4, 7], text: { a: "a = ?", b: "b = 4 cm", c: "c = 7 cm" }, winkel: { A: "40°", C: "γ" }, hervor: ["a"] },
-      teile: [
-        { id: "a", niveau: 2, satz: "seite", einheit: "cm",
-          text: "Berechne die Seite a.",
-          wert: t11_a,
-          hilfen: ["α wird von b und c eingeschlossen.", "a² = b² + c² − 2bc · cos α"],
-          weg: `a² = 16 + 49 − 2 · 4 · 7 · cos 40° = 65 − 56 · ${z(cos(40), 4)} ≈ ${z(t11_a ** 2)}<br>a ≈ ${z(t11_a)} cm` },
-        { id: "b", niveau: 2, satz: "sinussatz", einheit: "°",
-          text: "Rechne Toms Weg nach: sin γ = c · sin α / a. Welchen Winkel zeigt der Taschenrechner für γ an?",
-          wert: t11_falsch,
-          hilfen: ["Setze c = 7 cm, α = 40° und dein ungerundetes a ein.", "Mit sin⁻¹ bekommst du einen Winkel. Das ist Toms Ergebnis."],
-          weg: `sin γ = 7 · sin 40° / ${z(t11_a)} ≈ ${z((7 * sin(40)) / t11_a, 4)}<br>Taschenrechner: γ ≈ ${z(t11_falsch)}°` },
-        { id: "c", niveau: 3, satz: "stumpf", einheit: "°",
-          text: "Berechne γ richtig mit dem Kosinussatz.",
-          wert: t11_g,
-          hilfen: ["γ liegt der Seite c gegenüber und wird von a und b eingeschlossen.", "cos γ = (a² + b² − c²) / (2ab). Achte auf das Vorzeichen des Ergebnisses."],
-          weg: `cos γ = (${z(t11_a ** 2)} + 16 − 49) / (2 · ${z(t11_a)} · 4) ≈ ${z((t11_a ** 2 + 16 - 49) / (8 * t11_a), 4)}<br>γ ≈ ${z(t11_g)}°<br>Toms Fehler: Zu sin γ ≈ ${z((7 * sin(40)) / t11_a, 3)} gehören zwei Winkel, ${z(t11_falsch)}° und 180° − ${z(t11_falsch)}° ≈ ${z(180 - t11_falsch)}°. Der Taschenrechner zeigt nur den spitzen. Weil c die längste Seite ist und c² > a² + b² gilt, ist γ stumpf.` },
-        { id: "d", niveau: 2, satz: "winkelsumme", einheit: "°",
-          text: "Berechne den Winkel β.",
-          wert: 180 - 40 - t11_g,
-          hilfen: ["Nimm den richtigen Wert für γ.", "β = 180° − α − γ"],
-          weg: `β = 180° − 40° − ${z(t11_g)}° ≈ ${z(180 - 40 - t11_g)}°<br>Mit Toms falschem γ wäre β ≈ ${z(180 - 40 - t11_falsch)}° größer als α = 40°, obwohl b = 4 cm kürzer ist als a ≈ ${z(t11_a)} cm. Der größere Winkel muss aber der längeren Seite gegenüberliegen – ein Widerspruch.` },
-        { id: "e", niveau: 3, satz: "satzwahl", typ: "auswahl",
-          text: "Wähle die Faustregel, die Tom vor dem Fehler bewahrt hätte.",
-          optionen: ["Den Winkel gegenüber der längsten Seite immer mit dem Kosinussatz berechnen", "Nach dem Kosinussatz immer mit dem Sinussatz weiterrechnen, das geht schneller", "Beim Sinussatz immer den kleineren der beiden möglichen Winkel nehmen"],
-          richtig: 0,
-          hilfen: ["Die Taste sin⁻¹ liefert nur Winkel bis 90°. Welcher Winkel im Dreieck kann stumpf sein?", "cos⁻¹ liefert Winkel zwischen 0° und 180° eindeutig."],
-          weg: "Nur der Winkel gegenüber der längsten Seite kann stumpf sein. Berechnet man ihn mit dem Kosinussatz, ist das Ergebnis eindeutig. Die übrigen Winkel sind dann sicher spitz, für sie darf man auch den Sinussatz nehmen." }
-      ]
-    },
-    {
-      id: 12, niveau: 3, titel: "Der Tunnel durch den Berg", themen: ["Anwendung", "SWS", "SSS"],
-      einleitung: "Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem Vermessungspunkt C aus, von dem man beide Tunneleingänge sieht, misst man CA = 850 m, CB = 1240 m und den Winkel ∠ACB = 58°.",
-      skizze: "tunnel",
-      teile: [
-        { id: "a", niveau: 2, satz: "seite", einheit: "m",
-          text: "Berechne die Länge des Tunnels.",
-          wert: t12_ab,
-          hilfen: ["Der Tunnel AB liegt dem gemessenen Winkel bei C gegenüber.", "AB² = CA² + CB² − 2 · CA · CB · cos 58°"],
-          weg: `AB² = 850² + 1240² − 2 · 850 · 1240 · cos 58°<br>= 2 260 100 − 2 108 000 · ${z(cos(58), 4)} ≈ ${z(t12_ab ** 2, 0)}<br>AB ≈ ${z(t12_ab)} m` },
-        { id: "b", niveau: 3, satz: "winkel", einheit: "°",
-          text: "Damit sich die beiden Bautrupps treffen, muss bei A in die richtige Richtung gebohrt werden. Berechne den Winkel ∠CAB zwischen der Richtung zum Vermessungspunkt C und der Tunnelrichtung.",
-          wert: t12_A,
-          hilfen: ["Welche Seite liegt dem Winkel bei A gegenüber?", "cos(∠CAB) = (CA² + AB² − CB²) / (2 · CA · AB). Prüfe zuerst: Kann der Winkel stumpf sein?"],
-          weg: `Gegenüber von A liegt CB = 1240 m, die längste Seite.<br>cos(∠CAB) = (850² + ${z(t12_ab)}² − 1240²) / (2 · 850 · ${z(t12_ab)}) ≈ ${z((850 ** 2 + t12_ab ** 2 - 1240 ** 2) / (1700 * t12_ab), 4)}<br>∠CAB ≈ ${z(t12_A)}°` },
-        { id: "c", niveau: 3, satz: "satzwahl", typ: "auswahl",
-          text: "Für den Winkel ∠CBA schlägt Ali den Sinussatz vor: sin(∠CBA) = 850 · sin 58° / AB. Entscheide, ob das sicher ist.",
-          optionen: ["Ja: AB und 58° sind ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber.", "Ja: Der Sinussatz ist immer sicher, sobald ein vollständiges Paar aus Seite und Winkel bekannt ist.", "Nein: Wer mit dem Kosinussatz begonnen hat, muss im selben Dreieck beim Kosinussatz bleiben."],
-          richtig: 0,
-          hilfen: ["Leitfrage: Kennst du jetzt eine Seite und ihren Gegenwinkel?", "Gefährlich ist sin⁻¹ nur für einen stumpfen Winkel. Welcher Winkel könnte hier stumpf sein?"],
-          weg: "AB liegt dem Winkel 58° gegenüber: ein vollständiges Paar, also ist der Sinussatz anwendbar.<br>∠CBA liegt CA = 850 m gegenüber, nicht der längsten Seite CB. Er ist deshalb sicher spitz, und sin⁻¹ liefert den richtigen Wert." },
-        { id: "d", niveau: 2, satz: "sinussatz", einheit: "°",
-          text: "Berechne den Winkel ∠CBA.",
-          wert: 180 - 58 - t12_A,
-          hilfen: ["Du kannst Alis Weg nehmen oder die Winkelsumme nutzen.", "Kontrolliere: Beide Wege müssen dasselbe Ergebnis liefern."],
-          weg: `Sinussatz: sin(∠CBA) = 850 · sin 58° / ${z(t12_ab)} ≈ ${z((850 * sin(58)) / t12_ab, 4)} ⇒ ∠CBA ≈ ${z(180 - 58 - t12_A)}°<br>Kontrolle mit der Winkelsumme: 180° − 58° − ${z(t12_A)}° ≈ ${z(180 - 58 - t12_A)}° ✔` },
-        { id: "e", niveau: 3, satz: "sachrechnen", einheit: "m",
-          text: "Beide Trupps beginnen am selben Tag. Der Trupp in A schafft 6 m pro Tag, der Trupp in B wegen weicheren Gesteins 8 m pro Tag. Berechne, wie weit vom Eingang A entfernt sich die Trupps treffen.",
-          wert: t12_treff,
-          hilfen: ["Zusammen schaffen die Trupps 14 m pro Tag. Wie viele Tage dauert es bis zum Treffen?", "Der Trupp aus A bohrt 6 von je 14 Metern, also den Anteil 6/14 des Tunnels."],
-          weg: `Zusammen 14 m pro Tag: ${z(t12_ab)} m : 14 m ≈ ${z(t12_ab / 14)} Tage.<br>Trupp A: 6 m · ${z(t12_ab / 14)} ≈ ${z(t12_treff)} m vom Eingang A entfernt.` }
-      ]
-    },
-    {
-      id: 13, niveau: 3, titel: "Das Grundstück", themen: ["Viereck", "Flächeninhalt", "SSS"],
-      einleitung: "Ein viereckiges Grundstück ABCD wurde vermessen: AB = 40 m, BC = 25 m, CD = 30 m, DA = 35 m. Zusätzlich hat man die Diagonale AC = 45 m gemessen. Sie teilt das Grundstück in zwei Dreiecke.<br>Für den Flächeninhalt eines Dreiecks aus zwei Seiten und dem eingeschlossenen Winkel gilt: <b>A = ½ · a · b · sin γ</b>.",
-      skizze: "grundstueck",
-      teile: [
-        { id: "a", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Berechne den Innenwinkel bei B im Dreieck ABC.",
-          wert: t13_B,
-          hilfen: ["Im Dreieck ABC kennst du alle drei Seiten. Welche liegt dem Winkel bei B gegenüber?", "cos B = (AB² + BC² − AC²) / (2 · AB · BC)"],
-          weg: `cos B = (40² + 25² − 45²) / (2 · 40 · 25) = (1600 + 625 − 2025) / 2000 = 0,1<br>Winkel bei B ≈ ${z(t13_B)}°` },
-        { id: "b", niveau: 2, satz: "flaeche", einheit: "m²",
-          text: "Berechne den Flächeninhalt des Dreiecks ABC.",
-          wert: t13_F1,
-          hilfen: ["Für die Fläche brauchst du zwei Seiten und den Winkel, den sie einschließen.", "A = ½ · AB · BC · sin B"],
-          weg: `A₁ = ½ · 40 · 25 · sin ${z(t13_B)}° ≈ 500 · ${z(sin(t13_B), 4)} ≈ ${z(t13_F1)} m²` },
-        { id: "c", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Berechne den Innenwinkel bei D im Dreieck ACD.",
-          wert: t13_D,
-          hilfen: ["Dem Winkel bei D liegt die Diagonale AC gegenüber.", "cos D = (CD² + DA² − AC²) / (2 · CD · DA)"],
-          weg: `cos D = (900 + 1225 − 2025) / (2 · 30 · 35) = 100 / 2100 ≈ ${z(100 / 2100, 4)}<br>Winkel bei D ≈ ${z(t13_D)}°` },
-        { id: "d", niveau: 3, satz: "flaeche", einheit: "m²",
-          text: "Berechne den Flächeninhalt des ganzen Grundstücks.",
-          wert: t13_F1 + t13_F2,
-          hilfen: ["Berechne zuerst die Fläche des Dreiecks ACD wie in b.", "A₂ = ½ · CD · DA · sin D, dann A₁ + A₂."],
-          weg: `A₂ = ½ · 30 · 35 · sin ${z(t13_D)}° ≈ ${z(t13_F2)} m²<br>A = A₁ + A₂ ≈ ${z(t13_F1)} + ${z(t13_F2)} ≈ ${z(t13_F1 + t13_F2)} m²` }
-      ]
-    },
-    {
-      id: 14, niveau: 3, titel: "Zwei Dreiecke auf einmal", themen: ["SsW", "quadratische Gleichung"],
-      einleitung: "Gegeben sind a = 6 cm, b = 8 cm und α = 35°. Der Winkel α liegt nicht zwischen a und b (Fall SsW). Trotzdem kannst du den Kosinussatz a² = b² + c² − 2bc · cos α ansetzen. Er wird zu einer quadratischen Gleichung für die unbekannte Seite c.",
-      skizze: "ssw",
-      teile: [
-        { id: "a", niveau: 3, satz: "quadratisch", einheit: "",
-          text: "Setze die Werte ein und bringe die Gleichung auf die Normalform c² + p · c + q = 0. Gib p an (auf zwei Nachkommastellen gerundet).",
-          wert: t14_p,
-          hilfen: ["36 = 64 + c² − 2 · 8 · c · cos 35°. Bringe alles auf eine Seite, sodass links c² steht.", "p ist der ganze Faktor vor c, mit seinem Vorzeichen."],
-          weg: `36 = 64 + c² − 16 · cos 35° · c   | − 36<br>0 = c² − 16 · cos 35° · c + 28<br>p = −16 · cos 35° ≈ ${z(t14_p, 4)}` },
-        { id: "b", niveau: 2, satz: "quadratisch", einheit: "",
-          text: "Gib q an.",
-          wert: t14_q,
-          hilfen: ["q ist die Zahl ohne c, nachdem alles auf einer Seite steht.", "Welche Zahlen bleiben übrig, wenn du a² auf die rechte Seite bringst?"],
-          weg: "q = 64 − 36 = 28" },
-        { id: "c", niveau: 3, satz: "quadratisch", einheit: "cm",
-          text: "Löse die Gleichung mit der p-q-Formel. Gib die größere Lösung c₁ an.",
-          wert: t14_c1,
-          hilfen: ["p-q-Formel: c = −p/2 ± √((p/2)² − q).", "Rechne −p/2 und (p/2)² − q mit ungerundeten Werten."],
-          weg: `−p/2 ≈ ${z(-t14_p / 2, 4)}, (p/2)² − q ≈ ${z(t14_D, 4)}<br>c₁ = ${z(-t14_p / 2, 4)} + √${z(t14_D, 4)} ≈ ${z(t14_c1)} cm` },
-        { id: "d", niveau: 3, satz: "quadratisch", einheit: "cm",
-          text: "Gib die kleinere Lösung c₂ an.",
-          wert: t14_c2,
-          hilfen: ["Jetzt das Minuszeichen vor der Wurzel in der p-q-Formel.", "c₂ = −p/2 − √((p/2)² − q)"],
-          weg: `c₂ = ${z(-t14_p / 2, 4)} − √${z(t14_D, 4)} ≈ ${z(t14_c2)} cm` },
-        { id: "e", niveau: 3, satz: "quadratisch", typ: "auswahl",
-          text: "Gib an, wie viele Dreiecke es mit diesen Angaben gibt.",
-          optionen: ["zwei, denn beide Lösungen sind positiv", "eines, denn eine Seite kann nur eine Länge haben", "keines, denn bei SsW hilft der Kosinussatz nicht"],
-          richtig: 0,
-          hilfen: ["Eine Seitenlänge muss positiv sein. Sind beide Lösungen positiv?", "Am Sinussatz hast du gesehen: Bei SsW kann es zwei Dreiecke geben, wenn die Seite gegenüber dem gegebenen Winkel die kürzere ist."],
-          weg: `Beide Lösungen sind positiv (${z(t14_c1)} cm und ${z(t14_c2)} cm). Es gibt also zwei verschiedene Dreiecke.<br>Allgemein gilt: Ist die Diskriminante negativ, gibt es kein Dreieck; ist sie null, genau eines. Ist sie positiv, zählen nur die positiven Lösungen. Weil q = b² − a² ist, sind bei a < b beide Lösungen positiv (zwei Dreiecke, wie hier); bei a ≥ b ist q ≤ 0, eine Lösung ist nicht positiv, und es gibt nur ein Dreieck. Das passt zur Mehrdeutigkeit beim Sinussatz.` }
-      ]
-    },
-    {
-      id: 15, niveau: 3, titel: "Der Schusswinkel", themen: ["Anwendung", "SSS", "SWS"],
-      einleitung: "Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L beträgt 16 m, zum rechten Torpfosten R 19 m. Das Tor ist 7,32 m breit. Unter welchem Winkel sieht sie das Tor?",
-      skizze: "fussball",
-      teile: [
-        { id: "a", niveau: 2, satz: "winkel", einheit: "°",
-          text: "Berechne den Schusswinkel ∠LSR.",
-          wert: t15_s,
-          hilfen: ["Im Dreieck LSR kennst du alle drei Seiten. Die Torbreite liegt dem Schusswinkel gegenüber.", "cos(∠LSR) = (16² + 19² − 7,32²) / (2 · 16 · 19)"],
-          weg: `cos(∠LSR) = (256 + 361 − 7,32²) / (2 · 16 · 19) ≈ ${z((256 + 361 - t15_tor ** 2) / 608, 4)}<br>∠LSR ≈ ${z(t15_s)}°` },
-        { id: "b", niveau: 3, satz: "stumpf", einheit: "°",
-          text: "Berechne den Winkel ∠SLR am linken Pfosten zwischen Torlinie und der Linie zur Spielerin.",
-          wert: t15_L,
-          hilfen: ["Dem Winkel bei L liegt die Strecke SR = 19 m gegenüber.", "cos(∠SLR) = (16² + 7,32² − 19²) / (2 · 16 · 7,32). Achte auf das Vorzeichen!"],
-          weg: `cos(∠SLR) = (256 + 7,32² − 361) / (2 · 16 · 7,32) ≈ ${z((256 + t15_tor ** 2 - 361) / (32 * t15_tor), 4)}<br>∠SLR ≈ ${z(t15_L)}° (stumpf: Die Spielerin steht seitlich versetzt, ihr Lotfußpunkt auf der Torlinie liegt links außerhalb des Tores)` },
-        { id: "c", niveau: 3, satz: "seite", einheit: "m",
-          text: "Berechne die Entfernung der Spielerin von der Tormitte M.",
-          wert: t15_m,
-          hilfen: ["Betrachte das Dreieck SLM. LM ist die halbe Torbreite, den Winkel bei L kennst du aus b.", "SM² = 16² + 3,66² − 2 · 16 · 3,66 · cos(∠SLR)"],
-          weg: `LM = 7,32 m : 2 = 3,66 m<br>SM² = 16² + 3,66² − 2 · 16 · 3,66 · cos ${z(t15_L)}° ≈ ${z(t15_m ** 2)}<br>SM ≈ ${z(t15_m)} m`,
-          skizze: "fussball_m" }
-      ]
-    }
-  ];
-
-  // Typische Fehler je Teilaufgabe: Erkennt die App einen dieser Werte, nennt sie den vermutlichen Fehler.
-  // code verweist auf FEHLERARTEN in pruefen.js; "spezial" bringt eigenen Text (kurz für den Adminbereich).
-  // Allgemeine Fehler (Wurzel vergessen, Vorzeichen, 180° − Winkel, RAD bei cos⁻¹, Wert einer anderen
-  // Teilaufgabe, zu früh gerundet) erkennt pruefen.js ohne Eintrag hier.
+  // Typische Fehler bei SWS: RAD-Modus, Klammerfehler, falsches Rechenzeichen bzw. negatives cos übersehen
   function swsFehler(x, y, w, quadrat) {
     const q = (v) => (quadrat ? v : v >= 0 ? wurzel(v) : NaN);
     return [
@@ -545,31 +52,664 @@
     ].filter((f) => Number.isFinite(f.wert));
   }
   const halbVergessen = (wert) => ({ code: "spezial", wert, kurz: "½ vergessen", text: "Hast du den Faktor ½ in der Flächenformel vergessen?" });
-  const FEHLER = {
-    "1b": swsFehler(5, 7, 60, true), "1c": swsFehler(5, 7, 60),
-    "2b": swsFehler(4, 6, 40, true), "2c": swsFehler(4, 6, 40), "2d": swsFehler(4, 6, 80),
-    "3a": swsFehler(3, 5, 60), "3c": [{ code: "rad", wert: Math.cos(120) }], "3d": swsFehler(3, 5, 120),
-    "4b": [{ code: "gegenueber", wert: (25 + 49 - 36) / 70 }, { code: "gegenueber", wert: (36 + 49 - 25) / 84 }],
-    "5b": swsFehler(120, 150, 65),
-    "6a": swsFehler(7, 5, 48),
-    "7b": [{ code: "gegenueber", wert: (16 + 81 - 49) / 72 }, { code: "gegenueber", wert: (81 + 49 - 16) / 126 }],
-    "8c": swsFehler(27, 36, 72), "8d": swsFehler(54, 72, 72),
-    "10b": swsFehler(8, 5, 55),
-    "10c": [{ code: "spezial", wert: t10_f, kurz: "55° statt 125°", text: "Du hast mit 55° gerechnet. Im Dreieck ABC liegt bei B aber der Winkel 125° aus Teilaufgabe a." }].concat(swsFehler(8, 5, 125)),
-    "11a": swsFehler(4, 7, 40),
-    "11b": [{ code: "spezial", wert: t11_g, kurz: "richtiges γ statt Toms", text: "Das ist schon der richtige Winkel γ. Gefragt ist hier aber, was Toms Taschenrechner bei sin⁻¹ anzeigt." }],
-    "11c": [{ code: "spezial", wert: t11_falsch, kurz: "Toms Fehler (sin⁻¹)", text: "Das ist Toms Ergebnis aus b. sin⁻¹ zeigt nur den spitzen Winkel. Rechne mit dem Kosinussatz: cos γ ist hier negativ." }],
-    "12a": swsFehler(850, 1240, 58),
-    "12e": [{ code: "spezial", wert: (t12_ab * 8) / 14, kurz: "Strecke von B aus", text: "Das ist die Strecke, die der Trupp aus B bohrt. Gefragt ist die Entfernung vom Eingang A." },
-      { code: "spezial", wert: t12_ab / 2, kurz: "Tunnelmitte", text: "Das ist die Mitte des Tunnels. Die Trupps sind aber unterschiedlich schnell." }],
-    "13b": [{ code: "spezial", wert: 500 * cos(t13_B), kurz: "cos statt sin", text: "In der Flächenformel steht der Sinus: A = ½ · a · b · sin γ." }, halbVergessen(2 * t13_F1)],
-    "13d": [halbVergessen(2 * (t13_F1 + t13_F2)),
-      { code: "spezial", wert: t13_F2, kurz: "nur Dreieck ACD", text: "Das ist nur die Fläche des Dreiecks ACD. Addiere noch die Fläche des Dreiecks ABC aus b." }],
-    "14b": [{ code: "spezial", wert: 100, kurz: "a² addiert", text: "Bringst du a² = 36 auf die rechte Seite, wird es abgezogen: q = 64 − 36." }],
-    "15c": [{ code: "spezial", wert: 19, kurz: "ganze Torbreite", text: "Mit der ganzen Torbreite 7,32 m kommst du beim rechten Pfosten an (SR = 19 m). Die Tormitte M liegt nur 3,66 m von L entfernt." }]
-      .concat(swsFehler(16, t15_tor / 2, t15_L))
-  };
-  for (const a of AUFGABEN) for (const t of a.teile) if (FEHLER[a.id + t.id]) t.fehler = FEHLER[a.id + t.id];
+
+  // Schätzfrage vor einer SWS-Rechnung mit spitzem Winkel
+  const schaetzeSWS = (gesucht, wurzelText, wert, einheit, w) => ({
+    frage: `Schätze zuerst, ohne zu rechnen: Ist ${gesucht} länger oder kürzer als ${wurzelText} ≈ ${z(wert, 1)} ${einheit}?`,
+    optionen: [`kürzer, denn der Winkel ist mit ${w}° spitz`, "genau gleich lang, so lautet der Satz des Pythagoras", "länger, denn bei spitzen Winkeln wird etwas addiert"],
+    richtig: 0,
+    erklaerung: `Für spitze Winkel ist cos positiv. Der Kosinussatz zieht dann etwas ab, also ist ${gesucht} kürzer als ${wurzelText}. Prüfe dein Ergebnis gleich daran.`
+  });
+
+  const BAU = [
+    // ───────────── ★ Basis ─────────────
+    {
+      id: 1, niveau: 1, titel: "Die dritte Seite", themen: ["SWS"],
+      varianten: [{ b: 5, c: 7 }, { b: 4, c: 9 }, { b: 6, c: 8 }],
+      bau: ({ b, c }) => {
+        const a2 = b * b + c * c - b * c;
+        return {
+          einleitung: `Im Dreieck ABC sind b = ${b} cm, c = ${c} cm und der Winkel α = 60° gegeben. Der Winkel α liegt zwischen den beiden Seiten b und c, er wird von ihnen <b>eingeschlossen</b>.`,
+          skizze: { seiten: [wurzel(a2), b, c], text: { a: "a = ?", b: `b = ${b} cm`, c: `c = ${c} cm` }, winkel: { A: "60°" }, hervor: ["a"] },
+          teile: [
+            { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
+              text: "Welche Seite kannst du mit dem Kosinussatz aus b, c und α direkt berechnen?",
+              optionen: ["die Seite a, denn sie liegt dem Winkel α gegenüber", "keine, zuerst braucht man β aus dem Sinussatz", "die Seite a, aber nur wenn der Winkel α spitz ist"],
+              richtig: 0,
+              hilfen: ["Der Kosinussatz verbindet zwei Seiten, den Winkel zwischen ihnen und die dritte Seite.", "Schau in die Skizze: Welche Seite berührt den Punkt A nicht?"],
+              weg: "Der Winkel α wird von b und c eingeschlossen. Die Seite, die ihm gegenüberliegt, ist a.<br>Deshalb gilt a² = b² + c² − 2bc · cos α, und a ist die gesuchte Seite." },
+            { id: "b", niveau: 1, satz: "seite", einheit: "cm²",
+              text: "Berechne zuerst a² mit dem Kosinussatz a² = b² + c² − 2bc · cos α.",
+              wert: a2, fehler: swsFehler(b, c, 60, true),
+              hilfen: [`Setze ein: a² = ${b}² + ${c}² − 2 · ${b} · ${c} · cos 60°.`, `cos 60° = 0,5. Rechne zuerst 2 · ${b} · ${c} · 0,5 und ziehe das Ergebnis von ${b}² + ${c}² ab.`],
+              weg: `a² = ${b}² + ${c}² − 2 · ${b} · ${c} · cos 60°<br>= ${b * b} + ${c * c} − ${2 * b * c} · 0,5<br>= ${b * b + c * c} − ${b * c} = ${a2} (cm²)` },
+            { id: "c", niveau: 1, satz: "seite", einheit: "cm",
+              text: "Berechne jetzt die Seite a.",
+              wert: wurzel(a2), fehler: swsFehler(b, c, 60),
+              hilfen: ["Der Kosinussatz liefert a², nicht a.", "Ziehe die Wurzel aus deinem Ergebnis von Teilaufgabe b."],
+              weg: `a = √${a2} ≈ ${z(wurzel(a2))} cm<br>Probe: a ist kleiner als b + c = ${b + c} cm. ✔` }
+          ],
+          pruefungen: []
+        };
+      }
+    },
+    {
+      id: 2, niveau: 1, titel: "Welche Formel passt?", themen: ["SWS", "Formel"],
+      varianten: [{ a: 4, b: 6, w: 40 }, { a: 5, b: 7, w: 35 }, { a: 3, b: 8, w: 50 }],
+      bau: ({ a, b, w }) => {
+        const c2 = seite(a, b, w) ** 2, c = wurzel(c2), d = seite(a, b, 2 * w), s = a * a + b * b;
+        return {
+          einleitung: `Im Dreieck ABC sind a = ${a} cm, b = ${b} cm und der eingeschlossene Winkel γ = ${w}° bekannt. Gesucht ist die Seite c.`,
+          skizze: { seiten: [a, b, c], text: { a: `a = ${a} cm`, b: `b = ${b} cm`, c: "c = ?" }, winkel: { C: `${w}°` }, hervor: ["c"] },
+          schaetzen: schaetzeSWS("c", "√(a² + b²)", wurzel(s), "cm", w),
+          teile: [
+            { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
+              text: "Welche Gleichung beschreibt die gesuchte Seite c richtig?",
+              optionen: ["c² = a² + b² − 2ab · cos γ", "c² = a² + b² − 2ab · cos α", "c = a + b − 2ab · cos γ", "c² = a² + c² − 2ac · cos γ"],
+              richtig: 0,
+              hilfen: ["Links steht das Quadrat der gesuchten Seite. Rechts stehen die Quadrate der beiden anderen Seiten.", "Der Winkel im Kosinussatz liegt immer der Seite links gegenüber, hier also γ."],
+              weg: "Gesucht ist c, gegeben sind die beiden anderen Seiten a und b und der Winkel γ zwischen ihnen.<br>Also: c² = a² + b² − 2ab · cos γ.<br>Die anderen Gleichungen enthalten den falschen Winkel, keine Quadrate oder die gesuchte Seite auf beiden Seiten." },
+            { id: "b", niveau: 1, satz: "seite", einheit: "cm²",
+              text: "Berechne c².",
+              wert: c2, fehler: swsFehler(a, b, w, true),
+              hilfen: [`Setze ein: c² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${w}°.`, `Achte im Taschenrechner auf die Reihenfolge: Erst 2 · ${a} · ${b} · cos ${w}° berechnen, dann von ${a}² + ${b}² abziehen. Modus DEG!`],
+              weg: `c² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${w}°<br>= ${s} − ${2 * a * b} · ${z(cos(w), 4)}<br>≈ ${s} − ${z(2 * a * b * cos(w))} ≈ ${z(c2)} (cm²)` },
+            { id: "c", niveau: 1, satz: "seite", einheit: "cm",
+              text: "Berechne die Seite c.",
+              wert: c, fehler: swsFehler(a, b, w),
+              hilfen: ["Wurzel ziehen nicht vergessen.", "Rechne mit dem ungerundeten Wert aus b weiter."],
+              weg: `c = √${z(c2)} ≈ ${z(c)} cm` },
+            { id: "d", niveau: 2, satz: "seite", einheit: "cm",
+              text: `Der Winkel wird verdoppelt: γ = ${2 * w}°. Berechne c für diesen Fall.`,
+              wert: d, fehler: swsFehler(a, b, 2 * w),
+              hilfen: ["Rechne genauso wie in b und c, nur mit dem neuen Winkel.", `c² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${2 * w}°, danach die Wurzel ziehen.`],
+              weg: `c² = ${s} − ${2 * a * b} · cos ${2 * w}° ≈ ${s} − ${z(2 * a * b * cos(2 * w))} ≈ ${z(d * d)}<br>c ≈ ${z(d)} cm` },
+            { id: "e", niveau: 2, satz: "aufbau", typ: "auswahl",
+              text: "Vergleiche die Ergebnisse aus c und d. Wähle die zutreffende Aussage.",
+              optionen: ["c wird länger, aber nicht doppelt so lang", "c wird genau doppelt so lang wie vorher", "c wird mehr als doppelt so lang wie vorher"],
+              richtig: 0,
+              hilfen: ["Verdopple dein Ergebnis aus c und vergleiche mit d.", "Im Kosinussatz steht cos γ, nicht γ selbst. Der Kosinus wächst nicht gleichmäßig mit dem Winkel."],
+              weg: `Bei ${w}° ist c ≈ ${z(c)} cm, das Doppelte wären ${z(2 * c)} cm. Bei ${2 * w}° ist c ≈ ${z(d)} cm.<br>c wird also länger, aber nicht doppelt so lang: Seite und Winkel sind nicht proportional.` }
+          ],
+          pruefungen: [[d > c && d < 2 * c, "c wird länger, aber nicht doppelt so lang"], [w < 90, "γ ist spitz (Schätzfrage)"]]
+        };
+      }
+    },
+    {
+      id: 3, niveau: 1, titel: "Der Winkel öffnet sich", themen: ["SWS", "stumpfer Winkel"],
+      varianten: [{ a: 3, b: 5 }, { a: 5, b: 8 }, { a: 4, b: 6 }],
+      bau: ({ a, b }) => {
+        const s = a * a + b * b, ab = a * b;
+        return {
+          einleitung: `Zwei Stäbe mit den Längen a = ${a} cm und b = ${b} cm sind im Punkt C mit einem Gelenk verbunden. Öffnet man das Gelenk weiter, wird der Winkel γ größer. Wie verändert sich der Abstand c der beiden Stabenden?`,
+          skizze: { seiten: [a, b, wurzel(s + ab)], text: { a: `a = ${a} cm`, b: `b = ${b} cm`, c: "c = ?" }, winkel: { C: "γ" }, hervor: ["c"] },
+          entdecken: { art: "gelenk", a, b },
+          teile: [
+            { id: "a", niveau: 1, satz: "seite", einheit: "cm",
+              text: "Berechne c für γ = 60°.",
+              wert: seite(a, b, 60), fehler: swsFehler(a, b, 60),
+              hilfen: ["c² = a² + b² − 2ab · cos γ", "cos 60° = 0,5"],
+              weg: `c² = ${a * a} + ${b * b} − 2 · ${a} · ${b} · 0,5 = ${s} − ${ab} = ${s - ab}<br>c = √${s - ab} ≈ ${z(wurzel(s - ab))} cm` },
+            { id: "b", niveau: 1, satz: "pythagoras", einheit: "cm",
+              text: "Berechne c für γ = 90°.",
+              wert: wurzel(s),
+              hilfen: ["cos 90° = 0. Was bleibt dann vom Kosinussatz übrig?", "Bei γ = 90° ist das Dreieck rechtwinklig: c² = a² + b²."],
+              weg: `cos 90° = 0, der hintere Term fällt weg: c² = ${a * a} + ${b * b} = ${s} (Satz des Pythagoras!)<br>c = √${s} ≈ ${z(wurzel(s))} cm` },
+            { id: "c", niveau: 1, satz: "stumpf", einheit: "",
+              text: "Für γ = 120° brauchst du den Kosinus eines stumpfen Winkels. Bestimme cos 120° mit dem Taschenrechner.",
+              wert: cos(120), fehler: [{ code: "rad", wert: Math.cos(120) }],
+              hilfen: ["Taschenrechner auf DEG stellen und cos 120 eingeben.", "Der Kosinus eines stumpfen Winkels ist negativ. Das ist richtig so!"],
+              weg: "cos 120° = −0,5<br>Am Einheitskreis ist der Kosinus die x-Koordinate. Für Winkel zwischen 90° und 180° liegt der Punkt links von der y-Achse, deshalb ist der Wert negativ." },
+            { id: "d", niveau: 1, satz: "stumpf", einheit: "cm",
+              text: "Berechne c für γ = 120°.",
+              wert: seite(a, b, 120), fehler: swsFehler(a, b, 120),
+              hilfen: ["Setze cos 120° in den Kosinussatz ein. Achte auf das Vorzeichen!", "Minus mal minus ergibt plus: Der Term 2ab · cos γ wird hier addiert."],
+              weg: `c² = ${a * a} + ${b * b} − 2 · ${a} · ${b} · (−0,5) = ${s} + ${ab} = ${s + ab}<br>c = √${s + ab} ≈ ${z(wurzel(s + ab))} cm` },
+            { id: "e", niveau: 2, satz: "stumpf", typ: "auswahl",
+              text: "Bei 120° ist c länger als bei 90°. Wähle die zutreffende Begründung.",
+              optionen: ["cos γ ist für stumpfe Winkel negativ, deshalb wird insgesamt etwas addiert.", "Die Seite c wächst proportional zum Winkel, und 120° ist mehr als 90°.", "Für stumpfe Winkel lautet die Formel c² = a² + b² + 2ab · cos γ."],
+              richtig: 0,
+              hilfen: ["Vergleiche deine Rechnungen in a, b und d: Was passiert jeweils mit dem Term 2ab · cos γ?", "Bei 60° wird etwas abgezogen, bei 90° nichts. Und bei 120°?"],
+              weg: "γ = 60°: cos γ > 0, es wird etwas abgezogen, c ist kleiner als beim rechten Winkel.<br>γ = 90°: cos γ = 0, es bleibt der Satz des Pythagoras.<br>γ = 120°: cos γ < 0, „minus mal minus“ – es wird addiert, c wird größer." },
+            { id: "f", niveau: 2, satz: "pythagoras", typ: "begruendung",
+              text: "Erkläre in zwei bis drei Sätzen: Warum wird der Kosinussatz für γ = 90° zum Satz des Pythagoras? Und warum ist c bei einem stumpfen Winkel γ länger als √(a² + b²)?",
+              kriterien: ["cos 90° = 0, deshalb fällt der Term 2ab · cos γ weg.", "Übrig bleibt c² = a² + b², der Satz des Pythagoras.", "Für stumpfe Winkel ist cos γ negativ.", "Minus mal minus: Es wird etwas addiert, also ist c² größer als a² + b²."],
+              hilfen: ["Setze cos 90° = 0 in den Kosinussatz ein. Was bleibt übrig?", "Welches Vorzeichen hat cos γ für Winkel zwischen 90° und 180°? Was passiert, wenn man eine negative Zahl abzieht?"],
+              weg: "Für γ = 90° ist cos γ = 0. Der Term 2ab · cos γ fällt weg, und es bleibt c² = a² + b²: der Satz des Pythagoras. Er ist also ein Sonderfall des Kosinussatzes.<br>Für stumpfe Winkel ist cos γ negativ. Dann wird von a² + b² eine negative Zahl abgezogen, es wird also etwas addiert. Deshalb ist c² größer als a² + b² und c länger als √(a² + b²)." }
+          ],
+          pruefungen: [[a < b, "a ist die kürzere Seite"]]
+        };
+      }
+    },
+    {
+      id: 4, niveau: 1, titel: "Winkel aus drei Seiten", themen: ["SSS"],
+      varianten: [{ a: 5, b: 6, c: 7 }, { a: 5, b: 7, c: 8 }, { a: 6, b: 7, c: 8 }],
+      bau: ({ a, b, c }) => {
+        const zg = a * a + b * b - c * c, ng = 2 * a * b, cg = zg / ng, gam = acos(cg), alp = winkel(b, c, a);
+        return {
+          einleitung: `Von einem Dreieck kennt man nur die drei Seiten: a = ${a} cm, b = ${b} cm und c = ${c} cm. Mit dem nach cos γ umgestellten Kosinussatz kannst du jetzt die Winkel berechnen.`,
+          skizze: { seiten: [a, b, c], text: { a: `a = ${a} cm`, b: `b = ${b} cm`, c: `c = ${c} cm` }, winkel: { A: "α", B: "β", C: "γ = ?" }, winkelHervor: ["C"] },
+          teile: [
+            { id: "a", niveau: 1, satz: "aufbau", typ: "auswahl",
+              text: "Mit welcher Gleichung berechnest du cos γ?",
+              optionen: ["cos γ = (a² + b² − c²) / (2ab)", "cos γ = (a² + c² − b²) / (2ac)", "cos γ = (c² − a² − b²) / (2ab)"],
+              richtig: 0,
+              hilfen: ["Starte mit c² = a² + b² − 2ab · cos γ und stelle nach cos γ um.", "Im Zähler stehen die Quadrate der beiden Seiten, die γ einschließen, minus das Quadrat der gegenüberliegenden Seite."],
+              weg: "c² = a² + b² − 2ab · cos γ   | + 2ab · cos γ − c²<br>2ab · cos γ = a² + b² − c²   | : (2ab)<br>cos γ = (a² + b² − c²) / (2ab)" },
+            { id: "b", niveau: 1, satz: "winkel", einheit: "",
+              text: "Berechne den Wert von cos γ. Runde auf vier Nachkommastellen.",
+              wert: cg, fehler: [{ code: "gegenueber", wert: (a * a + c * c - b * b) / (2 * a * c) }, { code: "gegenueber", wert: (b * b + c * c - a * a) / (2 * b * c) }],
+              hilfen: [`Setze ein: cos γ = (${a}² + ${b}² − ${c}²) / (2 · ${a} · ${b}).`, "Setze den Zähler und den Nenner jeweils in Klammern, wenn du alles auf einmal eintippst."],
+              weg: `cos γ = (${a * a} + ${b * b} − ${c * c}) / ${ng} = ${zg} / ${ng} = ${g(cg)}` },
+            { id: "c", niveau: 1, satz: "winkel", einheit: "°",
+              text: "Berechne den Winkel γ.",
+              wert: gam,
+              hilfen: ["Du kennst cos γ und suchst γ. Welche Taste macht den Kosinus „rückgängig“?", "γ = cos⁻¹(Ergebnis aus b), Taschenrechner im Modus DEG."],
+              weg: `γ = cos⁻¹(${g(cg)}) ≈ ${z(gam)}°` },
+            { id: "d", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Berechne den Winkel α auf dieselbe Weise.",
+              wert: alp,
+              hilfen: ["Vertausche zyklisch: Jetzt schließen b und c den Winkel α ein, a liegt gegenüber.", "cos α = (b² + c² − a²) / (2bc)"],
+              weg: `cos α = (${b * b} + ${c * c} − ${a * a}) / (2 · ${b} · ${c}) = ${b * b + c * c - a * a} / ${2 * b * c} ≈ ${z((b * b + c * c - a * a) / (2 * b * c), 4)}<br>α ≈ ${z(alp)}°` },
+            { id: "e", niveau: 1, satz: "winkelsumme", einheit: "°",
+              text: "Bestimme den dritten Winkel β.",
+              wert: 180 - gam - alp,
+              hilfen: ["Für den letzten Winkel brauchst du keinen Kosinussatz mehr.", "Die Innenwinkel eines Dreiecks ergeben zusammen 180°."],
+              weg: `β = 180° − ${z(gam)}° − ${z(alp)}° ≈ ${z(180 - gam - alp)}°<br>Probe: Der größte Winkel γ liegt der längsten Seite c gegenüber. ✔` }
+          ],
+          pruefungen: [[a < b && b < c && c < a + b, "a < b < c und Dreiecksungleichung"], [cg > 0, "γ ist spitz"]]
+        };
+      }
+    },
+    {
+      id: 5, niveau: 1, titel: "Der Teich im Park", themen: ["Anwendung", "SWS"],
+      varianten: [{ PA: 120, PB: 150, w: 65 }, { PA: 90, PB: 140, w: 72 }, { PA: 110, PB: 160, w: 58 }],
+      bau: ({ PA, PB, w }) => {
+        const AB = seite(PA, PB, w), A = winkel(PA, AB, PB);
+        return {
+          einleitung: `Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach B messen. Deshalb misst man von einem Punkt P am Ufer aus: PA = ${PA} m, PB = ${PB} m, und der Winkel ∠APB beträgt ${w}°.`,
+          skizze: { art: "teich", PA, PB, w },
+          schaetzen: schaetzeSWS("AB", "√(PA² + PB²)", wurzel(PA * PA + PB * PB), "m", w),
+          teile: [
+            { id: "a", niveau: 1, satz: "satzwahl", typ: "auswahl",
+              text: "Welcher Fall liegt im Dreieck APB vor?",
+              optionen: ["SWS: zwei Seiten und der eingeschlossene Winkel", "SSS: alle drei Seiten des Dreiecks", "WSW: eine Seite und die zwei anliegenden Winkel", "SsW: zwei Seiten und ein anliegender Winkel"],
+              richtig: 0,
+              hilfen: ["Wo liegt der gemessene Winkel? Zwischen welchen Strecken?", "Der Winkel bei P liegt genau zwischen PA und PB."],
+              weg: "Gegeben sind PA, PB und der Winkel bei P. Er liegt zwischen den beiden Seiten. Das ist der Fall SWS, also hilft der Kosinussatz." },
+            { id: "b", niveau: 1, satz: "seite", einheit: "m",
+              text: "Berechne die Länge des Teiches AB.",
+              wert: AB, fehler: swsFehler(PA, PB, w),
+              hilfen: ["Die gesuchte Strecke AB liegt dem Winkel bei P gegenüber.", `AB² = PA² + PB² − 2 · PA · PB · cos ${w}°`],
+              weg: `AB² = ${PA}² + ${PB}² − 2 · ${PA} · ${PB} · cos ${w}°<br>= ${z(PA * PA, 0)} + ${z(PB * PB, 0)} − ${z(2 * PA * PB, 0)} · ${z(cos(w), 4)}<br>≈ ${z(AB * AB, 0)}<br>AB ≈ ${z(AB)} m` },
+            { id: "c", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Wer am Punkt A steht und zum Punkt B schaut, muss wissen, in welchem Winkel zur Strecke AP er peilen muss. Berechne den Winkel bei A im Dreieck APB.",
+              wert: A,
+              hilfen: ["Jetzt kennst du alle drei Seiten. Welche Seite liegt dem Winkel bei A gegenüber?", "cos A = (PA² + AB² − PB²) / (2 · PA · AB)"],
+              weg: `cos A = (${PA}² + ${z(AB)}² − ${PB}²) / (2 · ${PA} · ${z(AB)}) ≈ ${z(cos(A), 4)}<br>Winkel bei A ≈ ${z(A)}°` }
+          ],
+          pruefungen: [[w < 90, "Winkel bei P ist spitz (Schätzfrage)"]]
+        };
+      }
+    },
+
+    // ───────────── ★★ Standard ─────────────
+    {
+      id: 6, niveau: 2, titel: "Ein Dreieck komplett berechnen", themen: ["SWS", "Lösungsschema"],
+      varianten: [{ a: 7, c: 5, w: 48 }, { a: 8, c: 6, w: 52 }, { a: 9, c: 5, w: 40 }],
+      bau: ({ a, c, w }) => {
+        const b = seite(a, c, w), ca = (b * b + c * c - a * a) / (2 * b * c), al = acos(ca), ga = 180 - w - al;
+        const jonas = wurzel((a - c) ** 2 * cos(w));
+        return {
+          einleitung: `Gegeben ist ein Dreieck mit a = ${a} cm, c = ${c} cm und β = ${w}°. Berechne alle fehlenden Stücke nach dem Lösungsschema: dritte Seite, zweiter Winkel, dritter Winkel.`,
+          skizze: { seiten: [a, b, c], text: { a: `a = ${a} cm`, b: "b = ?", c: `c = ${c} cm` }, winkel: { B: `${w}°` }, hervor: ["b"] },
+          teile: [
+            { id: "a", niveau: 1, satz: "seite", einheit: "cm",
+              text: "Berechne die Seite b.",
+              wert: b, fehler: swsFehler(a, c, w),
+              hilfen: ["β wird von a und c eingeschlossen. Gesucht ist die Seite gegenüber von β.", "b² = a² + c² − 2ac · cos β"],
+              weg: `b² = ${a}² + ${c}² − 2 · ${a} · ${c} · cos ${w}°<br>= ${a * a + c * c} − ${2 * a * c} · ${z(cos(w), 4)} ≈ ${z(b * b)}<br>b ≈ ${z(b)} cm` },
+            { id: "b", niveau: 2, satz: "satzwahl", typ: "auswahl",
+              text: "Welches Vorgehen ist für den nächsten Schritt am sichersten?",
+              optionen: ["α mit dem Kosinussatz: α liegt der längsten Seite gegenüber und könnte stumpf sein", "α mit dem Sinussatz: Mit b und β ist ein vollständiges Paar bekannt, das genügt", "α mit dem Sinussatz: sin⁻¹ liefert auch stumpfe Winkel, wenn DEG eingestellt ist"],
+              richtig: 0,
+              hilfen: ["Welche Seite ist jetzt die längste: a, b oder c?", "Nur der Winkel gegenüber der längsten Seite kann stumpf sein. Die Taste sin⁻¹ liefert aber nur Winkel bis 90°."],
+              weg: `Die längste Seite ist a = ${a} cm (b ≈ ${z(b)} cm, c = ${c} cm). Nur α kann stumpf sein.<br>Der Kosinussatz liefert auch stumpfe Winkel eindeutig, deshalb berechnet man α am sichersten damit.` },
+            { id: "c", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Berechne den Winkel α.",
+              wert: al,
+              hilfen: ["cos α = (b² + c² − a²) / (2bc)", "Rechne mit dem ungerundeten Wert von b aus Teilaufgabe a."],
+              weg: `cos α = (b² + ${c}² − ${a}²) / (2 · b · ${c}) ≈ (${z(b * b)} + ${c * c} − ${a * a}) / (${2 * c} · ${z(b, 4)}) ≈ ${z(ca, 4)}<br>α ≈ ${z(al)}° (${al > 90 ? `stumpf! Mit dem Sinussatz hätte der Taschenrechner nur ${z(180 - al)}° angezeigt.` : "spitz"})` },
+            { id: "d", niveau: 1, satz: "winkelsumme", einheit: "°",
+              text: "Berechne den Winkel γ.",
+              wert: ga,
+              hilfen: ["Zwei Winkel kennst du schon.", "Winkelsumme: α + β + γ = 180°"],
+              weg: `γ = 180° − ${w}° − ${z(al)}° ≈ ${z(ga)}°<br>Probe: Der kürzesten Seite c = ${c} cm liegt der kleinste Winkel γ gegenüber, der längsten Seite a der größte Winkel α. ✔` },
+            { id: "e", niveau: 2, satz: "seite", typ: "auswahl",
+              text: `Jonas hat für b ungefähr ${z(jonas)} cm herausbekommen. Er hat (${a}² + ${c}² − 2 · ${a} · ${c}) · cos ${w}° gerechnet und daraus die Wurzel gezogen. Wähle die zutreffende Beschreibung seines Fehlers.`,
+              optionen: [`Er hat die Klammer falsch gesetzt: Nur 2 · ${a} · ${c} · cos ${w}° wird abgezogen.`, `Er hat die Wurzel zu früh gezogen: erst √(${a}² + ${c}²), dann den Rest abziehen.`, "Er hat richtig gerechnet, nur der Taschenrechner stand auf RAD statt DEG."],
+              richtig: 0,
+              hilfen: ["Vergleiche Jonas' Eingabe genau mit dem Kosinussatz b² = a² + c² − 2ac · cos β.", "Im Kosinussatz ist 2ac · cos β ein Produkt, das als Ganzes abgezogen wird."],
+              weg: `Jonas: (${a * a} + ${c * c} − ${2 * a * c}) · cos ${w}° = ${(a - c) ** 2} · ${z(cos(w), 4)} ≈ ${z((a - c) ** 2 * cos(w))}, Wurzel ≈ ${z(jonas)}. Das ist zu klein.<br>Richtig: b² = ${a * a} + ${c * c} − (${2 * a * c} · cos ${w}°). Das Produkt 2 · ${a} · ${c} · cos ${w}° wird als Ganzes abgezogen, deshalb gehören ${a}² + ${c}² nicht mit in die Klammer.` }
+          ],
+          pruefungen: [[a > b && b > c, "a ist die längste, c die kürzeste Seite"], [ga < w && ga < al && al > w, "γ kleinster, α größter Winkel"]]
+        };
+      }
+    },
+    {
+      id: 7, niveau: 2, titel: "Der stumpfe Winkel versteckt sich", themen: ["SSS", "stumpfer Winkel"],
+      varianten: [{ a: 4, b: 9, c: 7 }, { a: 5, b: 10, c: 7 }, { a: 6, b: 11, c: 8 }],
+      bau: ({ a, b, c }) => {
+        const s = a * a + c * c, n = 2 * a * c, cb = (s - b * b) / n, be = acos(cb), al = asin((a * sin(be)) / b);
+        return {
+          einleitung: `Ein Dreieck hat die Seiten a = ${a} cm, b = ${b} cm und c = ${c} cm. Berechne alle drei Winkel.`,
+          skizze: { seiten: [a, b, c], text: { a: `a = ${a} cm`, b: `b = ${b} cm`, c: `c = ${c} cm` }, winkel: { A: "α", B: "β", C: "γ" } },
+          teile: [
+            { id: "a", niveau: 2, satz: "satzwahl", typ: "auswahl",
+              text: "Du willst nur einen Winkel mit dem Kosinussatz berechnen und danach mit dem Sinussatz weiterrechnen. Mit welchem Winkel fängst du an?",
+              optionen: ["mit β, denn β liegt der längsten Seite gegenüber und kann stumpf sein", "mit α, denn α liegt der kürzesten Seite gegenüber und ist leicht zu rechnen", "egal, denn der Sinussatz liefert danach jeden Winkel eindeutig"],
+              richtig: 0,
+              hilfen: ["Welcher Winkel könnte stumpf sein?", "Der größte Winkel liegt der längsten Seite gegenüber. Bestimmt man ihn zuerst, sind die beiden anderen sicher spitz."],
+              weg: `Die längste Seite ist b = ${b} cm. Ihr gegenüber liegt der größte Winkel β. Nur er kann stumpf sein, deshalb beginnt man mit ihm. Danach sind α und γ sicher spitz, und der Sinussatz ist ungefährlich.` },
+            { id: "b", niveau: 2, satz: "winkel", einheit: "",
+              text: "Berechne cos β. Runde auf vier Nachkommastellen.",
+              wert: cb, fehler: [{ code: "gegenueber", wert: (a * a + b * b - c * c) / (2 * a * b) }, { code: "gegenueber", wert: (b * b + c * c - a * a) / (2 * b * c) }],
+              hilfen: ["β wird von a und c eingeschlossen.", "cos β = (a² + c² − b²) / (2ac)"],
+              weg: `cos β = (${a * a} + ${c * c} − ${b * b}) / (2 · ${a} · ${c}) = ${s - b * b} / ${n} ≈ ${z(cb, 4)}<br>Der Wert ist negativ: β ist stumpf.` },
+            { id: "c", niveau: 2, satz: "stumpf", einheit: "°",
+              text: "Berechne β.",
+              wert: be,
+              hilfen: ["β = cos⁻¹(Ergebnis aus b)", "Ein negativer Kosinus gehört zu einem Winkel zwischen 90° und 180°. Der Taschenrechner liefert ihn direkt."],
+              weg: `β = cos⁻¹(${z(cb, 4)}) ≈ ${z(be)}°` },
+            { id: "d", niveau: 2, satz: "stumpf", typ: "auswahl",
+              text: `Mia hat so gerechnet: ${b * b} = ${a * a} + ${c * c} − ${n} · cos β ⇒ ${b * b} − ${s} = ${n} · cos β ⇒ cos β ≈ ${z(-cb)} ⇒ β ≈ ${z(acos(-cb), 1)}°. Wähle die zutreffende Beschreibung ihres Fehlers.`,
+              optionen: [`Vorzeichenfehler: Aus ${b * b} = ${s} − ${n} · cos β folgt ${b * b - s} = −${n} · cos β, also cos β < 0.`, `Reihenfolge: Sie hätte zuerst durch ${n} teilen und erst dann ${s} abziehen müssen.`, "Kein Fehler: Mit dem Kosinussatz berechnete Winkel sind nie größer als 90°."],
+              richtig: 0,
+              hilfen: [`Prüfe den zweiten Umformungsschritt: Was passiert mit dem Minuszeichen vor ${n} · cos β?`, `Schon vorher erkennbar: ${b}² = ${b * b} ist größer als ${a}² + ${c}² = ${s}. Was bedeutet das für β?`],
+              weg: `Aus ${b * b} = ${s} − ${n} · cos β folgt ${b * b} − ${s} = −${n} · cos β, also cos β = −${b * b - s}/${n} ≈ ${z(cb)}. Mia hat das Minuszeichen verloren.<br>Schon vor dem Rechnen erkennbar: ${b * b} > ${s}, also ist β stumpf und cos β muss negativ sein.` },
+            { id: "e", niveau: 2, satz: "sinussatz", einheit: "°",
+              text: "Berechne α mit dem Sinussatz.",
+              wert: al,
+              hilfen: ["Du kennst jetzt ein vollständiges Paar: die Seite b und ihren Gegenwinkel β. Welche Seite liegt α gegenüber?", "sin α = a · sin β / b"],
+              weg: `sin α = ${a} · sin ${z(be)}° / ${b} ≈ ${z((a * sin(be)) / b, 4)}<br>α ≈ ${z(al)}°<br>α liegt nicht der längsten Seite gegenüber und ist deshalb sicher spitz. sin⁻¹ liefert also den richtigen Winkel.` },
+            { id: "f", niveau: 1, satz: "winkelsumme", einheit: "°",
+              text: "Bestimme γ.",
+              wert: 180 - be - al,
+              hilfen: ["Den letzten Winkel bekommst du ohne Kosinussatz.", "γ = 180° − α − β"],
+              weg: `γ = 180° − ${z(be)}° − ${z(al)}° ≈ ${z(180 - be - al)}°` }
+          ],
+          pruefungen: [[b > a && b > c && b < a + c, "b ist die längste Seite, Dreieck existiert"], [cb < 0, "β ist stumpf"], [Math.abs(al - winkel(b, c, a)) < 1e-9, "Sinussatz und Kosinussatz liefern dasselbe α"]]
+        };
+      }
+    },
+    {
+      id: 8, niveau: 2, titel: "Zwei Schiffe verlassen den Hafen", themen: ["Anwendung", "SWS"],
+      varianten: [{ v1: 24, v2: 18, w: 72, t: 1.5 }, { v1: 30, v2: 20, w: 64, t: 2 }, { v1: 22, v2: 16, w: 80, t: 1.5 }],
+      bau: ({ v1, v2, w, t }) => {
+        const s1 = v1 * t, s2 = v2 * t, d = seite(s2, s1, w), T = g(t), T2 = g(2 * t);
+        const std = (x) => (x === 1 ? "Stunde" : "Stunden");
+        return {
+          einleitung: `Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kurse schließen einen Winkel von ${w}° ein. Die Fähre fährt mit ${v1} km/h, das Segelboot mit ${v2} km/h.`,
+          skizze: { art: "schiffe", s1, s2, w },
+          teile: [
+            { id: "a", niveau: 1, satz: "sachrechnen", einheit: "km",
+              text: `Berechne die Strecke, die die Fähre nach ${T} ${std(t)} zurückgelegt hat.`,
+              wert: s1,
+              hilfen: ["Weg = Geschwindigkeit · Zeit", `${v1} km/h · ${T} h`],
+              weg: `s = ${v1} km/h · ${T} h = ${g(s1)} km` },
+            { id: "b", niveau: 1, satz: "sachrechnen", einheit: "km",
+              text: `Berechne die Strecke, die das Segelboot nach ${T} ${std(t)} zurückgelegt hat.`,
+              wert: s2,
+              hilfen: ["Wie in a, nur mit der anderen Geschwindigkeit.", `${v2} km/h · ${T} h`],
+              weg: `s = ${v2} km/h · ${T} h = ${g(s2)} km` },
+            { id: "c", niveau: 2, satz: "seite", einheit: "km",
+              text: `Berechne die Entfernung der beiden Schiffe nach ${T} ${std(t)}.`,
+              wert: d, fehler: swsFehler(s2, s1, w),
+              hilfen: ["Zeichne das Dreieck aus Hafen und den beiden Schiffen. Welcher Fall liegt vor?", `Der Winkel von ${w}° liegt zwischen den beiden Strecken aus a und b. Die Entfernung liegt ihm gegenüber.`],
+              weg: `d² = ${g(s2)}² + ${g(s1)}² − 2 · ${g(s2)} · ${g(s1)} · cos ${w}°<br>= ${z(s1 * s1 + s2 * s2, 0)} − ${z(2 * s1 * s2, 0)} · ${z(cos(w), 4)} ≈ ${z(d * d)}<br>d ≈ ${z(d)} km` },
+            { id: "d", niveau: 2, satz: "seite", einheit: "km",
+              text: `Berechne die Entfernung nach ${T2} Stunden. Überlege zuerst, ob du überhaupt neu rechnen musst.`,
+              wert: 2 * d, fehler: swsFehler(2 * s2, 2 * s1, w),
+              hilfen: ["Nach doppelter Zeit sind beide Strecken doppelt so lang, der Winkel bleibt gleich.", "Das neue Dreieck ist eine Vergrößerung des alten mit dem Faktor 2."],
+              weg: `Nach ${T2} h: ${g(2 * s1)} km und ${g(2 * s2)} km, Winkel weiterhin ${w}°. Das Dreieck ist mit dem Faktor 2 vergrößert, also auch die Entfernung:<br>d ≈ 2 · ${z(d)} ≈ ${z(2 * d)} km<br>(Probe mit dem Kosinussatz: d² = ${g(2 * s2)}² + ${g(2 * s1)}² − 2 · ${g(2 * s2)} · ${g(2 * s1)} · cos ${w}° liefert denselben Wert.)` }
+          ],
+          pruefungen: []
+        };
+      }
+    },
+    {
+      id: 9, niveau: 2, titel: "Spitz, recht, stumpf – oder gar kein Dreieck?", themen: ["SSS", "Dreiecksart", "Dreiecksungleichung"],
+      varianten: [{ a: 6, b: 8, c: 11, lea: [8, 3, 4] }, { a: 5, b: 12, c: 14, lea: [9, 4, 4] }, { a: 9, b: 12, c: 16, lea: [10, 3, 6] }],
+      bau: ({ a, b, c, lea: [L, p, q] }) => {
+        const dif = c * c - a * a - b * b, gr = wurzel(a * a + b * b), unten = wurzel(b * b - a * a), gam = winkel(a, b, c), cl = (p * p + q * q - L * L) / (2 * p * q);
+        return {
+          einleitung: `Ein Dreieck hat die Seiten ${a} cm, ${b} cm und ${c} cm. Du sollst herausfinden, ob es spitz-, recht- oder stumpfwinklig ist, und zwar zunächst ohne einen Winkel auszurechnen.`,
+          skizze: { seiten: [a, b, c], text: { a: `${a} cm`, b: `${b} cm`, c: `${c} cm` }, winkel: { C: "γ" } },
+          teile: [
+            { id: "a", niveau: 1, satz: "rechnen", einheit: "cm²",
+              text: "Berechne die Differenz: Quadrat der längsten Seite minus die Summe der Quadrate der beiden kürzeren Seiten.",
+              wert: dif,
+              hilfen: [`Die längste Seite ist ${c} cm, die beiden kürzeren sind ${a} cm und ${b} cm.`, `Rechne ${c}² − (${a}² + ${b}²).`],
+              weg: `${c}² − (${a}² + ${b}²) = ${c * c} − ${a * a + b * b} = ${dif} (cm²)` },
+            { id: "b", niveau: 2, satz: "stumpf", typ: "auswahl",
+              text: "Entscheide mithilfe von a, welche Art von Dreieck vorliegt.",
+              optionen: [`stumpfwinklig, denn ${c}² ist größer als ${a}² + ${b}²`, `spitzwinklig, denn ${c} ist kleiner als ${a} + ${b}`, `rechtwinklig, denn ${c}² ist fast so groß wie ${a}² + ${b}²`],
+              richtig: 0,
+              hilfen: ["Im Kosinussatz c² = a² + b² − 2ab · cos γ entscheidet cos γ, ob c² größer oder kleiner als a² + b² ist.", "Ist c² größer als a² + b², dann muss 2ab · cos γ negativ sein. Wann ist der Kosinus negativ?"],
+              weg: `${c * c} > ${a * a + b * b}, also c² > a² + b².<br>Dann muss −2ab · cos γ positiv sein, also cos γ < 0. Ein negativer Kosinus gehört zu einem stumpfen Winkel: Das Dreieck ist stumpfwinklig.` },
+            { id: "c", niveau: 2, satz: "winkel", einheit: "°",
+              text: `Bestätige dein Ergebnis: Berechne den Winkel γ gegenüber der ${c}-cm-Seite.`,
+              wert: gam,
+              hilfen: ["Stelle den Kosinussatz nach cos γ um. Welche Seite steht im Zähler mit Minus?", `Den Zähler kennst du schon aus a (Vorzeichen beachten), im Nenner steht 2 · ${a} · ${b}.`],
+              weg: `cos γ = (${a}² + ${b}² − ${c}²) / (2 · ${a} · ${b}) = −${dif} / ${2 * a * b} ≈ ${z(-dif / (2 * a * b), 4)}<br>γ ≈ ${z(gam)}° (stumpf ✔)` },
+            { id: "d", niveau: 3, satz: "pythagoras", einheit: "cm",
+              text: `Die Seiten ${a} cm und ${b} cm bleiben. Berechne, wie lang die dritte Seite höchstens sein darf, damit das Dreieck nicht stumpfwinklig ist.`,
+              wert: gr,
+              hilfen: ["Der Grenzfall zwischen spitz und stumpf ist der rechte Winkel.", "Was wird aus dem Kosinussatz, wenn γ = 90° ist?"],
+              weg: `Grenzfall γ = 90°: c² = ${a}² + ${b}² = ${a * a + b * b}, also c = ${g(gr)} cm.<br>Ist die dritte Seite höchstens ${g(gr)} cm lang, ist der Winkel ihr gegenüber nicht stumpf.<br>Achtung, es gibt auch eine untere Grenze: Ist die dritte Seite kürzer als √(${b}² − ${a}²) = √${b * b - a * a} ≈ ${z(unten)} cm, wird der Winkel gegenüber der ${b}-cm-Seite stumpf. Nicht stumpfwinklig ist das Dreieck also für ${z(unten)} cm ≤ x ≤ ${g(gr)} cm.` },
+            { id: "e", niveau: 2, satz: "winkel", einheit: "",
+              text: `Lea will ein Dreieck mit den Seiten ${L} cm, ${p} cm und ${q} cm berechnen. Berechne den Kosinus des Winkels gegenüber der ${L}-cm-Seite. Runde auf vier Nachkommastellen.`,
+              wert: cl,
+              hilfen: [`Der Winkel gegenüber ${L} cm wird von den Seiten ${p} cm und ${q} cm eingeschlossen.`, `cos = (${p}² + ${q}² − ${L}²) / (2 · ${p} · ${q}). Erschrick nicht über das Ergebnis!`],
+              weg: `cos = (${p * p} + ${q * q} − ${L * L}) / ${2 * p * q} = ${p * p + q * q - L * L} / ${2 * p * q} ≈ ${z(cl, 4)}` },
+            { id: "f", niveau: 2, satz: "winkel", typ: "auswahl",
+              text: `Der Taschenrechner meldet bei cos⁻¹(${z(cl, 4)}) einen Fehler. Wähle die zutreffende Erklärung.`,
+              optionen: [`Es gibt kein solches Dreieck, denn ${p} cm + ${q} cm ist kürzer als ${L} cm.`, "Der Winkel ist größer als 180°, das Dreieck ist also überstumpf.", "Der Winkel ist stumpf, man muss ihn mit dem Sinussatz bestimmen."],
+              richtig: 0,
+              hilfen: ["Der Kosinus liegt immer zwischen −1 und 1. Was bedeutet ein Wert außerhalb?", `Versuche, das Dreieck mit Zirkel und Lineal zu zeichnen: Reichen ${p} cm und ${q} cm, um die Enden der ${L}-cm-Strecke zu verbinden?`],
+              weg: `Ein Kosinuswert kleiner als −1 ist unmöglich. Geometrisch: ${p} cm + ${q} cm = ${p + q} cm < ${L} cm, die beiden kurzen Seiten treffen sich nicht. Die Dreiecksungleichung ist verletzt: Jede Seite muss kürzer sein als die Summe der beiden anderen.` }
+          ],
+          pruefungen: [[c * c > a * a + b * b && c < a + b && a < b && b < c, "stumpfes Dreieck mit a < b < c"], [p + q < L && cl < -1, "Leas Dreieck existiert nicht"]]
+        };
+      }
+    },
+    {
+      id: 10, niveau: 2, titel: "Diagonalen im Parallelogramm", themen: ["Parallelogramm", "SWS", "Herleitung"],
+      varianten: [{ a: 8, b: 5, w: 55 }, { a: 7, b: 4, w: 62 }, { a: 9, b: 6, w: 48 }],
+      bau: ({ a, b, w }) => {
+        const f = seite(a, b, w), e = seite(a, b, 180 - w), AF = b * cos(w), h = b * sin(w), FB = a - AF;
+        return {
+          einleitung: `Ein Parallelogramm ABCD hat die Seiten AB = ${a} cm und AD = ${b} cm. Der Winkel bei A beträgt ${w}°. Gesucht sind die beiden Diagonalen f = BD und e = AC. Zum Schluss leitest du den Kosinussatz selbst her.`,
+          skizze: { art: "parallelogramm", a, b, w },
+          teile: [
+            { id: "a", niveau: 1, satz: "winkelsumme", einheit: "°",
+              text: "Bestimme den Innenwinkel des Parallelogramms bei B.",
+              wert: 180 - w,
+              hilfen: ["Im Parallelogramm ergeben zwei benachbarte Winkel zusammen 180°.", "Winkel bei B = 180° − Winkel bei A"],
+              weg: `Benachbarte Winkel im Parallelogramm ergänzen sich zu 180°: 180° − ${w}° = ${180 - w}°.` },
+            { id: "b", niveau: 2, satz: "seite", einheit: "cm",
+              text: "Berechne die kurze Diagonale f = BD.",
+              wert: f, fehler: swsFehler(a, b, w),
+              hilfen: ["Betrachte das Dreieck ABD. Welcher Winkel liegt zwischen AB und AD?", `f² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${w}°`],
+              weg: `Dreieck ABD: f² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${w}°<br>= ${a * a + b * b} − ${2 * a * b} · ${z(cos(w), 4)} ≈ ${z(f * f)}<br>f ≈ ${z(f)} cm`,
+              skizze: { art: "parallelogramm", a, b, w, hervor: "f" } },
+            { id: "c", niveau: 2, satz: "stumpf", einheit: "cm",
+              text: "Berechne die lange Diagonale e = AC.",
+              wert: e,
+              fehler: [{ code: "spezial", wert: f, kurz: `${w}° statt ${180 - w}°`, text: `Du hast mit ${w}° gerechnet. Im Dreieck ABC liegt bei B aber der Winkel ${180 - w}° aus Teilaufgabe a.` }].concat(swsFehler(a, b, 180 - w)),
+              hilfen: ["Betrachte das Dreieck ABC. Die Seite BC ist so lang wie AD.", "Im Dreieck ABC liegt der Winkel aus Teilaufgabe a zwischen AB und BC."],
+              weg: `Dreieck ABC mit BC = ${b} cm und dem Winkel ${180 - w}° bei B:<br>e² = ${a}² + ${b}² − 2 · ${a} · ${b} · cos ${180 - w}°<br>= ${a * a + b * b} − ${2 * a * b} · (${z(cos(180 - w), 4)}) ≈ ${z(e * e)}<br>e ≈ ${z(e)} cm`,
+              skizze: { art: "parallelogramm", a, b, w, hervor: "e" } },
+            { id: "d", niveau: 2, satz: "rechnen", einheit: "cm²",
+              text: "Berechne e² + f².",
+              wert: e * e + f * f,
+              hilfen: ["Nimm die ungerundeten Werte aus b und c.", "Quadriere e und f und addiere. Oder schau dir die Zeilen e² = … und f² = … aus b und c an."],
+              weg: `e² + f² ≈ ${z(e * e)} + ${z(f * f)} = ${2 * (a * a + b * b)}` },
+            { id: "e", niveau: 3, satz: "stumpf", typ: "auswahl",
+              text: `Es fällt auf: e² + f² = ${2 * (a * a + b * b)} = 2 · (${a}² + ${b}²). Wähle die zutreffende Aussage.`,
+              optionen: ["In jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Terme aufheben.", `Nur hier, weil ${w}° und ${180 - w}° zusammen genau 180° ergeben; sonst klappt das nicht.`, "In jedem Viereck, weil die Diagonalen es immer in vier Teildreiecke zerlegen."],
+              richtig: 0,
+              hilfen: ["Die beiden Winkel im Parallelogramm sind α und 180° − α. Wie hängen ihre Kosinuswerte zusammen?", "Schreibe allgemein e² = a² + b² − 2ab · cos(180° − α) und f² = a² + b² − 2ab · cos α und addiere."],
+              weg: "f² = a² + b² − 2ab · cos α und e² = a² + b² − 2ab · cos(180° − α) = a² + b² + 2ab · cos α.<br>Beim Addieren heben sich die Kosinus-Terme auf: e² + f² = 2 · (a² + b²). Das gilt für jedes Parallelogramm (Parallelogrammgleichung)." },
+            { id: "f", niveau: 2, satz: "pythagoras", einheit: "cm",
+              text: `Jetzt leitest du den Kosinussatz selbst her. Fälle im Dreieck ABD das Lot von D auf die Seite AB, der Fußpunkt heißt F. Berechne AF.`,
+              wert: AF, fehler: [{ code: "spezial", wert: h, kurz: "sin statt cos", text: "Das ist die Höhe DF. AF ist im rechtwinkligen Dreieck AFD die Ankathete des Winkels bei A, also gehört der Kosinus dazu." }],
+              hilfen: [`Im rechtwinkligen Dreieck AFD ist AD die Hypotenuse und AF die Ankathete des Winkels ${w}°.`, `AF = AD · cos ${w}°`],
+              weg: `AF = ${b} · cos ${w}° ≈ ${z(AF)} cm`,
+              skizze: { art: "herleitung", a, b, w } },
+            { id: "g", niveau: 2, satz: "pythagoras", einheit: "cm",
+              text: "Berechne die Höhe h = DF.",
+              wert: h, fehler: [{ code: "spezial", wert: AF, kurz: "cos statt sin", text: "Das ist AF. Die Höhe DF ist die Gegenkathete des Winkels bei A, also gehört der Sinus dazu." }],
+              hilfen: ["DF ist im Dreieck AFD die Gegenkathete des Winkels bei A.", `h = AD · sin ${w}°`],
+              weg: `h = ${b} · sin ${w}° ≈ ${z(h)} cm` },
+            { id: "h", niveau: 3, satz: "pythagoras", einheit: "cm²",
+              text: "Berechne f² mit dem Satz des Pythagoras im rechtwinkligen Dreieck FBD.",
+              wert: f * f, fehler: [{ code: "spezial", wert: h * h + a * a, kurz: "AB statt FB", text: "Die Kathete im Dreieck FBD ist nicht AB, sondern FB = AB − AF." }],
+              hilfen: ["Die Katheten sind h und FB = AB − AF.", `f² = h² + (${a} − AF)². Rechne mit ungerundeten Werten.`],
+              weg: `FB = ${a} − ${z(AF)} ≈ ${z(FB)} cm<br>f² = ${z(h)}² + ${z(FB)}² ≈ ${z(f * f)} (cm²)<br>Das ist genau f² aus Teilaufgabe b!` },
+            { id: "i", niveau: 3, satz: "aufbau", typ: "auswahl",
+              text: "Warum kommt immer dasselbe heraus wie beim Kosinussatz? Wähle die zutreffende allgemeine Rechnung (AB = a, AD = b, Winkel α bei A).",
+              optionen: ["f² = (b · sin α)² + (a − b · cos α)² = a² + b² · (sin²α + cos²α) − 2ab · cos α, und sin²α + cos²α = 1", "f² = (b · sin α)² + (a − b · cos α)² = a² + b² · sin²α − b² · cos²α, und das ist immer a² + b²", "f² = (b · cos α)² + (a − b · sin α)², weil zur Höhe im Dreieck immer der Kosinus gehört"],
+              richtig: 0,
+              hilfen: ["Multipliziere (a − b · cos α)² mit der binomischen Formel aus.", "Klammere b² aus b² · sin²α + b² · cos²α aus. Was ist sin²α + cos²α? Denk an den Einheitskreis."],
+              weg: "h = b · sin α, AF = b · cos α, FB = a − b · cos α.<br>f² = b² · sin²α + a² − 2ab · cos α + b² · cos²α = a² + b² · (sin²α + cos²α) − 2ab · cos α.<br>Am Einheitskreis gilt sin²α + cos²α = 1 (Pythagoras im Einheitskreis). Also f² = a² + b² − 2ab · cos α: Das ist der Kosinussatz." }
+          ],
+          pruefungen: [[a > b && w < 90 && AF < a, "Lotfußpunkt F liegt auf AB"], [Math.abs(h * h + FB * FB - f * f) < 1e-9, "Herleitung liefert f²"]]
+        };
+      }
+    },
+
+    // ───────────── ★★★ Expert ─────────────
+    {
+      id: 11, niveau: 3, titel: "Die Taschenrechner-Falle", themen: ["Fehlersuche", "Sinussatz"],
+      varianten: [{ b: 4, c: 7, w: 40 }, { b: 3, c: 6, w: 45 }, { b: 4, c: 8, w: 38 }],
+      bau: ({ b, c, w }) => {
+        const a = seite(b, c, w), sg = (c * sin(w)) / a, falsch = asin(sg), cg = (a * a + b * b - c * c) / (2 * a * b), ga = acos(cg);
+        return {
+          einleitung: `Im Dreieck ABC sind b = ${b} cm, c = ${c} cm und α = ${w}° gegeben. Tom berechnet zuerst a mit dem Kosinussatz und danach den Winkel γ mit dem Sinussatz. Sein Ergebnis für γ passt aber nicht zum Dreieck.`,
+          skizze: { seiten: [a, b, c], text: { a: "a = ?", b: `b = ${b} cm`, c: `c = ${c} cm` }, winkel: { A: `${w}°`, C: "γ" }, hervor: ["a"] },
+          teile: [
+            { id: "a", niveau: 2, satz: "seite", einheit: "cm",
+              text: "Berechne die Seite a.",
+              wert: a, fehler: swsFehler(b, c, w),
+              hilfen: ["α wird von b und c eingeschlossen.", "a² = b² + c² − 2bc · cos α"],
+              weg: `a² = ${b * b} + ${c * c} − 2 · ${b} · ${c} · cos ${w}° = ${b * b + c * c} − ${2 * b * c} · ${z(cos(w), 4)} ≈ ${z(a * a)}<br>a ≈ ${z(a)} cm` },
+            { id: "b", niveau: 2, satz: "sinussatz", einheit: "°",
+              text: "Rechne Toms Weg nach: sin γ = c · sin α / a. Welchen Winkel zeigt der Taschenrechner für γ an?",
+              wert: falsch, fehler: [{ code: "spezial", wert: ga, kurz: "richtiges γ statt Toms", text: "Das ist schon der richtige Winkel γ. Gefragt ist hier aber, was Toms Taschenrechner bei sin⁻¹ anzeigt." }],
+              hilfen: [`Setze c = ${c} cm, α = ${w}° und dein ungerundetes a ein.`, "Mit sin⁻¹ bekommst du einen Winkel. Das ist Toms Ergebnis."],
+              weg: `sin γ = ${c} · sin ${w}° / ${z(a)} ≈ ${z(sg, 4)}<br>Taschenrechner: γ ≈ ${z(falsch)}°` },
+            { id: "c", niveau: 3, satz: "stumpf", einheit: "°",
+              text: "Berechne γ richtig mit dem Kosinussatz.",
+              wert: ga, fehler: [{ code: "spezial", wert: falsch, kurz: "Toms Fehler (sin⁻¹)", text: "Das ist Toms Ergebnis aus b. sin⁻¹ zeigt nur den spitzen Winkel. Rechne mit dem Kosinussatz: cos γ ist hier negativ." }],
+              hilfen: ["γ liegt der Seite c gegenüber und wird von a und b eingeschlossen.", "cos γ = (a² + b² − c²) / (2ab). Achte auf das Vorzeichen des Ergebnisses."],
+              weg: `cos γ = (${z(a * a)} + ${b * b} − ${c * c}) / (2 · ${z(a)} · ${b}) ≈ ${z(cg, 4)}<br>γ ≈ ${z(ga)}°<br>Toms Fehler: Zu sin γ ≈ ${z(sg, 3)} gehören zwei Winkel, ${z(falsch)}° und 180° − ${z(falsch)}° ≈ ${z(180 - falsch)}°. Der Taschenrechner zeigt nur den spitzen. Weil c die längste Seite ist und c² > a² + b² gilt, ist γ stumpf.` },
+            { id: "d", niveau: 2, satz: "winkelsumme", einheit: "°",
+              text: "Berechne den Winkel β.",
+              wert: 180 - w - ga,
+              hilfen: ["Nimm den richtigen Wert für γ.", "β = 180° − α − γ"],
+              weg: `β = 180° − ${w}° − ${z(ga)}° ≈ ${z(180 - w - ga)}°<br>Mit Toms falschem γ wäre β ≈ ${z(180 - w - falsch)}° größer als α = ${w}°, obwohl b = ${b} cm kürzer ist als a ≈ ${z(a)} cm. Der größere Winkel muss aber der längeren Seite gegenüberliegen – ein Widerspruch.` },
+            { id: "e", niveau: 3, satz: "satzwahl", typ: "auswahl",
+              text: "Wähle die Faustregel, die Tom vor dem Fehler bewahrt hätte.",
+              optionen: ["Den Winkel gegenüber der längsten Seite immer mit dem Kosinussatz berechnen", "Nach dem Kosinussatz immer mit dem Sinussatz weiterrechnen, das geht schneller", "Beim Sinussatz immer den kleineren der beiden möglichen Winkel nehmen"],
+              richtig: 0,
+              hilfen: ["Die Taste sin⁻¹ liefert nur Winkel bis 90°. Welcher Winkel im Dreieck kann stumpf sein?", "cos⁻¹ liefert Winkel zwischen 0° und 180° eindeutig."],
+              weg: "Nur der Winkel gegenüber der längsten Seite kann stumpf sein. Berechnet man ihn mit dem Kosinussatz, ist das Ergebnis eindeutig. Die übrigen Winkel sind dann sicher spitz, für sie darf man auch den Sinussatz nehmen." }
+          ],
+          pruefungen: [[c > a && c > b && cg < 0, "c ist die längste Seite und γ stumpf"], [b < a && 180 - w - falsch > w, "Toms β widerspricht der Seitenlänge"]]
+        };
+      }
+    },
+    {
+      id: 12, niveau: 3, titel: "Der Tunnel durch den Berg", themen: ["Anwendung", "SWS", "SSS"],
+      varianten: [{ CA: 850, CB: 1240, w: 58, vA: 6, vB: 8 }, { CA: 720, CB: 1100, w: 63, vA: 5, vB: 7 }, { CA: 930, CB: 1310, w: 52, vA: 6, vB: 9 }],
+      bau: ({ CA, CB, w, vA, vB }) => {
+        const AB = seite(CA, CB, w), A = winkel(CA, AB, CB), B = 180 - w - A, treff = (AB * vA) / (vA + vB), tage = AB / (vA + vB);
+        return {
+          einleitung: `Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem Vermessungspunkt C aus, von dem man beide Tunneleingänge sieht, misst man CA = ${CA} m, CB = ${CB} m und den Winkel ∠ACB = ${w}°.`,
+          skizze: { art: "tunnel", CA, CB, w },
+          schaetzen: schaetzeSWS("der Tunnel AB", "√(CA² + CB²)", wurzel(CA * CA + CB * CB), "m", w),
+          profi: {
+            teil: "e",
+            text: `Profi-Modus: Beide Trupps beginnen am selben Tag. Der Trupp in A schafft ${vA} m pro Tag, der Trupp in B wegen weicheren Gesteins ${vB} m pro Tag. Berechne direkt, wie weit vom Eingang A entfernt sich die Trupps treffen.`,
+            hilfen: ["Du brauchst zuerst die Tunnellänge AB. Welcher Fall liegt im Dreieck ABC vor?", `Tunnellänge mit dem Kosinussatz, davon bohrt der Trupp aus A den Anteil ${vA}/${vA + vB}.`]
+          },
+          teile: [
+            { id: "a", niveau: 2, satz: "seite", einheit: "m",
+              text: "Berechne die Länge des Tunnels.",
+              wert: AB, fehler: swsFehler(CA, CB, w),
+              hilfen: ["Der Tunnel AB liegt dem gemessenen Winkel bei C gegenüber.", `AB² = CA² + CB² − 2 · CA · CB · cos ${w}°`],
+              weg: `AB² = ${CA}² + ${CB}² − 2 · ${CA} · ${CB} · cos ${w}°<br>= ${z(CA * CA + CB * CB, 0)} − ${z(2 * CA * CB, 0)} · ${z(cos(w), 4)} ≈ ${z(AB * AB, 0)}<br>AB ≈ ${z(AB)} m` },
+            { id: "b", niveau: 3, satz: "winkel", einheit: "°",
+              text: "Damit sich die beiden Bautrupps treffen, muss bei A in die richtige Richtung gebohrt werden. Berechne den Winkel ∠CAB zwischen der Richtung zum Vermessungspunkt C und der Tunnelrichtung.",
+              wert: A,
+              hilfen: ["Welche Seite liegt dem Winkel bei A gegenüber?", "cos(∠CAB) = (CA² + AB² − CB²) / (2 · CA · AB). Prüfe zuerst: Kann der Winkel stumpf sein?"],
+              weg: `Gegenüber von A liegt CB = ${CB} m, die längste Seite.<br>cos(∠CAB) = (${CA}² + ${z(AB)}² − ${CB}²) / (2 · ${CA} · ${z(AB)}) ≈ ${z(cos(A), 4)}<br>∠CAB ≈ ${z(A)}°` },
+            { id: "c", niveau: 3, satz: "satzwahl", typ: "auswahl",
+              text: `Für den Winkel ∠CBA schlägt Ali den Sinussatz vor: sin(∠CBA) = ${CA} · sin ${w}° / AB. Entscheide, ob das sicher ist.`,
+              optionen: [`Ja: AB und ${w}° sind ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber.`, "Ja: Der Sinussatz ist immer sicher, sobald ein vollständiges Paar aus Seite und Winkel bekannt ist.", "Nein: Wer mit dem Kosinussatz begonnen hat, muss im selben Dreieck beim Kosinussatz bleiben."],
+              richtig: 0,
+              hilfen: ["Leitfrage: Kennst du jetzt eine Seite und ihren Gegenwinkel?", "Gefährlich ist sin⁻¹ nur für einen stumpfen Winkel. Welcher Winkel könnte hier stumpf sein?"],
+              weg: `AB liegt dem Winkel ${w}° gegenüber: ein vollständiges Paar, also ist der Sinussatz anwendbar.<br>∠CBA liegt CA = ${CA} m gegenüber, nicht der längsten Seite CB. Er ist deshalb sicher spitz, und sin⁻¹ liefert den richtigen Wert.` },
+            { id: "d", niveau: 2, satz: "sinussatz", einheit: "°",
+              text: "Berechne den Winkel ∠CBA.",
+              wert: B,
+              hilfen: ["Du kannst Alis Weg nehmen oder die Winkelsumme nutzen.", "Kontrolliere: Beide Wege müssen dasselbe Ergebnis liefern."],
+              weg: `Sinussatz: sin(∠CBA) = ${CA} · sin ${w}° / ${z(AB)} ≈ ${z((CA * sin(w)) / AB, 4)} ⇒ ∠CBA ≈ ${z(B)}°<br>Kontrolle mit der Winkelsumme: 180° − ${w}° − ${z(A)}° ≈ ${z(B)}° ✔` },
+            { id: "e", niveau: 3, satz: "sachrechnen", einheit: "m",
+              text: `Beide Trupps beginnen am selben Tag. Der Trupp in A schafft ${vA} m pro Tag, der Trupp in B wegen weicheren Gesteins ${vB} m pro Tag. Berechne, wie weit vom Eingang A entfernt sich die Trupps treffen.`,
+              wert: treff,
+              fehler: [{ code: "spezial", wert: (AB * vB) / (vA + vB), kurz: "Strecke von B aus", text: "Das ist die Strecke, die der Trupp aus B bohrt. Gefragt ist die Entfernung vom Eingang A." },
+                { code: "spezial", wert: AB / 2, kurz: "Tunnelmitte", text: "Das ist die Mitte des Tunnels. Die Trupps sind aber unterschiedlich schnell." }],
+              hilfen: [`Zusammen schaffen die Trupps ${vA + vB} m pro Tag. Wie viele Tage dauert es bis zum Treffen?`, `Der Trupp aus A bohrt ${vA} von je ${vA + vB} Metern, also den Anteil ${vA}/${vA + vB} des Tunnels.`],
+              weg: `Zusammen ${vA + vB} m pro Tag: ${z(AB)} m : ${vA + vB} m ≈ ${z(tage)} Tage.<br>Trupp A: ${vA} m · ${z(tage)} ≈ ${z(treff)} m vom Eingang A entfernt.` }
+          ],
+          pruefungen: [[CB > AB && CB > CA, "CB ist die längste Seite"], [A < 90 && B < 90, "Winkel bei A und B spitz"], [w < 90, "Winkel bei C spitz (Schätzfrage)"]]
+        };
+      }
+    },
+    {
+      id: 13, niveau: 3, titel: "Das Grundstück", themen: ["Viereck", "Flächeninhalt", "SSS"],
+      varianten: [{ AB: 40, BC: 25, CD: 30, DA: 35, AC: 45 }, { AB: 36, BC: 28, CD: 32, DA: 30, AC: 44 }, { AB: 50, BC: 30, CD: 35, DA: 40, AC: 55 }],
+      bau: ({ AB, BC, CD, DA, AC }) => {
+        const zB = AB * AB + BC * BC - AC * AC, nB = 2 * AB * BC, zD = CD * CD + DA * DA - AC * AC, nD = 2 * CD * DA;
+        const B = acos(zB / nB), D = acos(zD / nD), F1 = 0.5 * AB * BC * sin(B), F2 = 0.5 * CD * DA * sin(D);
+        return {
+          einleitung: `Ein viereckiges Grundstück ABCD wurde vermessen: AB = ${AB} m, BC = ${BC} m, CD = ${CD} m, DA = ${DA} m. Zusätzlich hat man die Diagonale AC = ${AC} m gemessen. Sie teilt das Grundstück in zwei Dreiecke.<br>Für den Flächeninhalt eines Dreiecks aus zwei Seiten und dem eingeschlossenen Winkel gilt: <b>A = ½ · a · b · sin γ</b>.`,
+          skizze: { art: "grundstueck", AB, BC, CD, DA, AC },
+          profi: {
+            teil: "d",
+            text: "Profi-Modus: Berechne direkt den Flächeninhalt des ganzen Grundstücks.",
+            hilfen: ["Die Diagonale AC teilt das Grundstück in zwei Dreiecke. Von beiden kennst du alle drei Seiten.", "Für jedes Dreieck: einen Winkel mit dem Kosinussatz, dann A = ½ · a · b · sin γ. Zum Schluss addieren."]
+          },
+          teile: [
+            { id: "a", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Berechne den Innenwinkel bei B im Dreieck ABC.",
+              wert: B,
+              hilfen: ["Im Dreieck ABC kennst du alle drei Seiten. Welche liegt dem Winkel bei B gegenüber?", "cos B = (AB² + BC² − AC²) / (2 · AB · BC)"],
+              weg: `cos B = (${AB}² + ${BC}² − ${AC}²) / (2 · ${AB} · ${BC}) = (${AB * AB} + ${BC * BC} − ${AC * AC}) / ${nB} = ${zB} / ${nB} ≈ ${z(zB / nB, 4)}<br>Winkel bei B ≈ ${z(B)}°` },
+            { id: "b", niveau: 2, satz: "flaeche", einheit: "m²",
+              text: "Berechne den Flächeninhalt des Dreiecks ABC.",
+              wert: F1,
+              fehler: [{ code: "spezial", wert: 0.5 * AB * BC * cos(B), kurz: "cos statt sin", text: "In der Flächenformel steht der Sinus: A = ½ · a · b · sin γ." }, halbVergessen(2 * F1)],
+              hilfen: ["Für die Fläche brauchst du zwei Seiten und den Winkel, den sie einschließen.", "A = ½ · AB · BC · sin B"],
+              weg: `A₁ = ½ · ${AB} · ${BC} · sin ${z(B)}° ≈ ${g((AB * BC) / 2)} · ${z(sin(B), 4)} ≈ ${z(F1)} m²` },
+            { id: "c", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Berechne den Innenwinkel bei D im Dreieck ACD.",
+              wert: D,
+              hilfen: ["Dem Winkel bei D liegt die Diagonale AC gegenüber.", "cos D = (CD² + DA² − AC²) / (2 · CD · DA)"],
+              weg: `cos D = (${CD * CD} + ${DA * DA} − ${AC * AC}) / (2 · ${CD} · ${DA}) = ${zD} / ${nD} ≈ ${z(zD / nD, 4)}<br>Winkel bei D ≈ ${z(D)}°` },
+            { id: "d", niveau: 3, satz: "flaeche", einheit: "m²",
+              text: "Berechne den Flächeninhalt des ganzen Grundstücks.",
+              wert: F1 + F2,
+              fehler: [halbVergessen(2 * (F1 + F2)), { code: "spezial", wert: F2, kurz: "nur Dreieck ACD", text: "Das ist nur die Fläche des Dreiecks ACD. Addiere noch die Fläche des Dreiecks ABC aus b." }],
+              hilfen: ["Berechne zuerst die Fläche des Dreiecks ACD wie in b.", "A₂ = ½ · CD · DA · sin D, dann A₁ + A₂."],
+              weg: `A₂ = ½ · ${CD} · ${DA} · sin ${z(D)}° ≈ ${z(F2)} m²<br>A = A₁ + A₂ ≈ ${z(F1)} + ${z(F2)} ≈ ${z(F1 + F2)} m²` }
+          ],
+          pruefungen: [[AB + BC > AC && CD + DA > AC && Math.abs(AB - BC) < AC && Math.abs(CD - DA) < AC, "beide Dreiecke existieren"]]
+        };
+      }
+    },
+    {
+      id: 14, niveau: 3, titel: "Zwei Dreiecke auf einmal", themen: ["SsW", "quadratische Gleichung"],
+      varianten: [{ a: 6, b: 8, w: 35 }, { a: 5, b: 7, w: 40 }, { a: 7, b: 10, w: 38 }],
+      bau: ({ a, b, w }) => {
+        const p = -2 * b * cos(w), q = b * b - a * a, D = (p / 2) ** 2 - q, c1 = -p / 2 + wurzel(D), c2 = -p / 2 - wurzel(D);
+        return {
+          einleitung: `Gegeben sind a = ${a} cm, b = ${b} cm und α = ${w}°. Der Winkel α liegt nicht zwischen a und b (Fall SsW). Trotzdem kannst du den Kosinussatz a² = b² + c² − 2bc · cos α ansetzen. Er wird zu einer quadratischen Gleichung für die unbekannte Seite c.`,
+          skizze: { art: "ssw", a, b, w },
+          teile: [
+            { id: "a", niveau: 3, satz: "quadratisch", einheit: "",
+              text: "Setze die Werte ein und bringe die Gleichung auf die Normalform c² + p · c + q = 0. Gib p an (auf zwei Nachkommastellen gerundet).",
+              wert: p,
+              hilfen: [`${a * a} = ${b * b} + c² − 2 · ${b} · c · cos ${w}°. Bringe alles auf eine Seite, sodass links c² steht.`, "p ist der ganze Faktor vor c, mit seinem Vorzeichen."],
+              weg: `${a * a} = ${b * b} + c² − ${2 * b} · cos ${w}° · c   | − ${a * a}<br>0 = c² − ${2 * b} · cos ${w}° · c + ${q}<br>p = −${2 * b} · cos ${w}° ≈ ${z(p, 4)}` },
+            { id: "b", niveau: 2, satz: "quadratisch", einheit: "",
+              text: "Gib q an.",
+              wert: q, fehler: [{ code: "spezial", wert: b * b + a * a, kurz: "a² addiert", text: `Bringst du a² = ${a * a} auf die rechte Seite, wird es abgezogen: q = ${b * b} − ${a * a}.` }],
+              hilfen: ["q ist die Zahl ohne c, nachdem alles auf einer Seite steht.", "Welche Zahlen bleiben übrig, wenn du a² auf die rechte Seite bringst?"],
+              weg: `q = ${b * b} − ${a * a} = ${q}` },
+            { id: "c", niveau: 3, satz: "quadratisch", einheit: "cm",
+              text: "Löse die Gleichung mit der p-q-Formel. Gib die größere Lösung c₁ an.",
+              wert: c1,
+              hilfen: ["p-q-Formel: c = −p/2 ± √((p/2)² − q).", "Rechne −p/2 und (p/2)² − q mit ungerundeten Werten."],
+              weg: `−p/2 ≈ ${z(-p / 2, 4)}, (p/2)² − q ≈ ${z(D, 4)}<br>c₁ = ${z(-p / 2, 4)} + √${z(D, 4)} ≈ ${z(c1)} cm` },
+            { id: "d", niveau: 3, satz: "quadratisch", einheit: "cm",
+              text: "Gib die kleinere Lösung c₂ an.",
+              wert: c2,
+              hilfen: ["Jetzt das Minuszeichen vor der Wurzel in der p-q-Formel.", "c₂ = −p/2 − √((p/2)² − q)"],
+              weg: `c₂ = ${z(-p / 2, 4)} − √${z(D, 4)} ≈ ${z(c2)} cm` },
+            { id: "e", niveau: 3, satz: "quadratisch", typ: "auswahl",
+              text: "Gib an, wie viele Dreiecke es mit diesen Angaben gibt.",
+              optionen: ["zwei, denn beide Lösungen sind positiv", "eines, denn eine Seite kann nur eine Länge haben", "keines, denn bei SsW hilft der Kosinussatz nicht"],
+              richtig: 0,
+              hilfen: ["Eine Seitenlänge muss positiv sein. Sind beide Lösungen positiv?", "Am Sinussatz hast du gesehen: Bei SsW kann es zwei Dreiecke geben, wenn die Seite gegenüber dem gegebenen Winkel die kürzere ist."],
+              weg: `Beide Lösungen sind positiv (${z(c1)} cm und ${z(c2)} cm). Es gibt also zwei verschiedene Dreiecke.<br>Allgemein gilt: Ist die Diskriminante negativ, gibt es kein Dreieck; ist sie null, genau eines. Ist sie positiv, zählen nur die positiven Lösungen. Weil q = b² − a² ist, sind bei a < b beide Lösungen positiv (zwei Dreiecke, wie hier); bei a ≥ b ist q ≤ 0, eine Lösung ist nicht positiv, und es gibt nur ein Dreieck. Das passt zur Mehrdeutigkeit beim Sinussatz.` }
+          ],
+          pruefungen: [[a < b && D > 0 && c2 > 0, "zwei positive Lösungen"]]
+        };
+      }
+    },
+    {
+      id: 15, niveau: 3, titel: "Der Schusswinkel", themen: ["Anwendung", "SSS", "SWS"],
+      varianten: [{ sl: 16, sr: 19 }, { sl: 14, sr: 18 }, { sl: 18, sr: 20 }],
+      bau: ({ sl, sr }) => {
+        const tor = 7.32, S = winkel(sl, sr, tor), cL = (sl * sl + tor * tor - sr * sr) / (2 * sl * tor), L = acos(cL), M = seite(sl, tor / 2, L);
+        return {
+          einleitung: `Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L beträgt ${sl} m, zum rechten Torpfosten R ${sr} m. Das Tor ist 7,32 m breit. Unter welchem Winkel sieht sie das Tor?`,
+          skizze: { art: "fussball", sl, sr },
+          profi: {
+            teil: "c",
+            text: "Profi-Modus: Berechne direkt die Entfernung der Spielerin von der Tormitte M.",
+            hilfen: ["Die Tormitte M liegt 3,66 m von L entfernt. Im Dreieck SLM fehlt dir noch der Winkel bei L.", "Winkel bei L im Dreieck SLR mit dem Kosinussatz, dann SM mit dem Kosinussatz im Dreieck SLM."]
+          },
+          teile: [
+            { id: "a", niveau: 2, satz: "winkel", einheit: "°",
+              text: "Berechne den Schusswinkel ∠LSR.",
+              wert: S,
+              hilfen: ["Im Dreieck LSR kennst du alle drei Seiten. Die Torbreite liegt dem Schusswinkel gegenüber.", `cos(∠LSR) = (${sl}² + ${sr}² − 7,32²) / (2 · ${sl} · ${sr})`],
+              weg: `cos(∠LSR) = (${sl * sl} + ${sr * sr} − 7,32²) / (2 · ${sl} · ${sr}) ≈ ${z(cos(S), 4)}<br>∠LSR ≈ ${z(S)}°` },
+            { id: "b", niveau: 3, satz: "stumpf", einheit: "°",
+              text: "Berechne den Winkel ∠SLR am linken Pfosten zwischen Torlinie und der Linie zur Spielerin.",
+              wert: L,
+              hilfen: [`Dem Winkel bei L liegt die Strecke SR = ${sr} m gegenüber.`, `cos(∠SLR) = (${sl}² + 7,32² − ${sr}²) / (2 · ${sl} · 7,32). Achte auf das Vorzeichen!`],
+              weg: `cos(∠SLR) = (${sl * sl} + 7,32² − ${sr * sr}) / (2 · ${sl} · 7,32) ≈ ${z(cL, 4)}<br>∠SLR ≈ ${z(L)}° (stumpf: Die Spielerin steht seitlich versetzt, ihr Lotfußpunkt auf der Torlinie liegt links außerhalb des Tores)` },
+            { id: "c", niveau: 3, satz: "seite", einheit: "m",
+              text: "Berechne die Entfernung der Spielerin von der Tormitte M.",
+              wert: M,
+              fehler: [{ code: "spezial", wert: sr, kurz: "ganze Torbreite", text: `Mit der ganzen Torbreite 7,32 m kommst du beim rechten Pfosten an (SR = ${sr} m). Die Tormitte M liegt nur 3,66 m von L entfernt.` }].concat(swsFehler(sl, tor / 2, L)),
+              hilfen: ["Betrachte das Dreieck SLM. LM ist die halbe Torbreite, den Winkel bei L kennst du aus b.", `SM² = ${sl}² + 3,66² − 2 · ${sl} · 3,66 · cos(∠SLR)`],
+              weg: `LM = 7,32 m : 2 = 3,66 m<br>SM² = ${sl}² + 3,66² − 2 · ${sl} · 3,66 · cos ${z(L)}° ≈ ${z(M * M)}<br>SM ≈ ${z(M)} m`,
+              skizze: { art: "fussball", sl, sr, mitte: true } }
+          ],
+          pruefungen: [[cL < 0, "Winkel bei L stumpf"], [sl < sr && sl + tor > sr, "Dreieck existiert, S näher an L"]]
+        };
+      }
+    }
+  ];
+
+  const BUCHSTABE = ["A", "B", "C", "D", "E"];
+  const anzahlVarianten = (id) => BAU[id - 1].varianten.length;
+  // Zahlensatz zum Durchgang: 1. Durchgang A, 2. B, 3. C, 4. wieder A …
+  const varianteFuer = (id, durchgang) => (Math.max(1, Number(durchgang) || 1) - 1) % anzahlVarianten(id);
+
+  function baue(id, variante) {
+    const b = BAU[id - 1], nr = variante % b.varianten.length;
+    const a = Object.assign({ id: b.id, niveau: b.niveau, titel: b.titel, themen: b.themen, variante: nr, zahlensatz: BUCHSTABE[nr] }, b.bau(b.varianten[nr]));
+    return a;
+  }
+  const aufgabeFuer = (id, durchgang) => baue(id, varianteFuer(id, durchgang));
+  const AUFGABEN = BAU.map((b) => baue(b.id, 0));
 
   // Wiederholungskarten. Die Karten mit istSatz lösen nach zwei verfehlten Teilaufgaben einen Hinweis aus.
   const WIEDERHOLUNG = {
@@ -639,7 +779,8 @@
 
   const ziel = typeof window !== "undefined" ? window : globalThis;
   ziel.AUFGABEN = AUFGABEN;
+  ziel.aufgabeFuer = aufgabeFuer;
   ziel.WIEDERHOLUNG = WIEDERHOLUNG;
   ziel.NIVEAUS = NIVEAUS;
-  if (typeof module !== "undefined") module.exports = { AUFGABEN, WIEDERHOLUNG, NIVEAUS };
+  if (typeof module !== "undefined") module.exports = { AUFGABEN, BAU, baue, aufgabeFuer, varianteFuer, WIEDERHOLUNG, NIVEAUS };
 })();

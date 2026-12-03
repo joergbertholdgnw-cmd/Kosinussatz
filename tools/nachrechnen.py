@@ -1,11 +1,12 @@
-# Unabhängige Zweitrechnung aller Sollwerte mit sympy (exakte Ausdrücke, dann numerisch).
-# Aufruf: python tools/nachrechnen.py  (liest die Werte aus js/aufgaben.js über node)
+# Unabhängige Zweitrechnung aller Sollwerte mit sympy (exakte Ausdrücke, dann numerisch),
+# für jeden Zahlensatz (Parallelaufgaben) jeder Aufgabe.
+# Aufruf: python tools/nachrechnen.py  (liest Zahlensätze und Werte aus js/aufgaben.js über node)
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-from sympy import acos, asin, cos, deg, pi, rad, sin, sqrt, Rational as R
+from sympy import acos, asin, cos, deg, rad, sin, sqrt, Rational as R, nsimplify
 
 wurzel = Path(__file__).resolve().parent.parent
 
@@ -26,51 +27,89 @@ def winkel(x, y, gegen):
     return deg(acos((x**2 + y**2 - gegen**2) / (2 * x * y)))
 
 
-t6_b = seite(7, 5, 48)
-t11_a = seite(4, 7, 40)
-t12_ab = seite(850, 1240, 58)
-t12_A = winkel(850, t12_ab, 1240)
-t13_B, t13_D = winkel(40, 25, 45), winkel(30, 35, 45)
-t14_p, t14_q = -16 * c(35), 28
-t14_w = sqrt((t14_p / 2) ** 2 - t14_q)
-tor = R(732, 100)
-t15_L = winkel(16, tor, 19)
+def erwartet(nr, v):
+    v = {k: (nsimplify(x) if not isinstance(x, list) else [nsimplify(y) for y in x]) for k, x in v.items()}
+    if nr == 1:
+        a2 = v["b"] ** 2 + v["c"] ** 2 - v["b"] * v["c"]
+        return [None, a2, sqrt(a2)]
+    if nr == 2:
+        a, b, w = v["a"], v["b"], v["w"]
+        return [None, seite(a, b, w) ** 2, seite(a, b, w), seite(a, b, 2 * w), None]
+    if nr == 3:
+        a, b = v["a"], v["b"]
+        return [seite(a, b, 60), sqrt(a**2 + b**2), R(-1, 2), seite(a, b, 120), None, None]
+    if nr == 4:
+        a, b, cc = v["a"], v["b"], v["c"]
+        ga, al = winkel(a, b, cc), winkel(b, cc, a)
+        return [None, (a**2 + b**2 - cc**2) / (2 * a * b), ga, al, 180 - ga - al]
+    if nr == 5:
+        ab = seite(v["PA"], v["PB"], v["w"])
+        return [None, ab, winkel(v["PA"], ab, v["PB"])]
+    if nr == 6:
+        a, cc, w = v["a"], v["c"], v["w"]
+        b = seite(a, cc, w)
+        al = winkel(b, cc, a)
+        return [b, None, al, 180 - w - al, None]
+    if nr == 7:
+        a, b, cc = v["a"], v["b"], v["c"]
+        be = winkel(a, cc, b)
+        al = winkel(b, cc, a)  # unabhängig mit dem Kosinussatz statt dem Sinussatz der App
+        return [None, (a**2 + cc**2 - b**2) / (2 * a * cc), be, None, al, 180 - be - al]
+    if nr == 8:
+        s1, s2 = v["v1"] * v["t"], v["v2"] * v["t"]
+        return [s1, s2, seite(s1, s2, v["w"]), seite(2 * s1, 2 * s2, v["w"])]
+    if nr == 9:
+        a, b, cc = v["a"], v["b"], v["c"]
+        L, p, q = v["lea"]
+        return [cc**2 - a**2 - b**2, None, winkel(a, b, cc), sqrt(a**2 + b**2), (p**2 + q**2 - L**2) / (2 * p * q), None]
+    if nr == 10:
+        a, b, w = v["a"], v["b"], v["w"]
+        f, e = seite(a, b, w), seite(a, b, 180 - w)
+        return [180 - w, f, e, 2 * (a**2 + b**2), None, b * c(w), b * s(w), (b * s(w)) ** 2 + (a - b * c(w)) ** 2, None]
+    if nr == 11:
+        b, cc, w = v["b"], v["c"], v["w"]
+        a = seite(b, cc, w)
+        ga = winkel(a, b, cc)
+        return [a, deg(asin(cc * s(w) / a)), ga, 180 - w - ga, None]
+    if nr == 12:
+        ab = seite(v["CA"], v["CB"], v["w"])
+        return [ab, winkel(v["CA"], ab, v["CB"]), None, deg(asin(v["CA"] * s(v["w"]) / ab)), ab * v["vA"] / (v["vA"] + v["vB"])]
+    if nr == 13:
+        B, D = winkel(v["AB"], v["BC"], v["AC"]), winkel(v["CD"], v["DA"], v["AC"])
+        F1, F2 = v["AB"] * v["BC"] * s(B) / 2, v["CD"] * v["DA"] * s(D) / 2
+        return [B, F1, D, F1 + F2]
+    if nr == 14:
+        a, b, w = v["a"], v["b"], v["w"]
+        p, q = -2 * b * c(w), b**2 - a**2
+        d = sqrt((p / 2) ** 2 - q)
+        return [p, q, -p / 2 + d, -p / 2 - d, None]
+    if nr == 15:
+        tor = R(732, 100)
+        L = winkel(v["sl"], tor, v["sr"])
+        return [winkel(v["sl"], v["sr"], tor), L, seite(v["sl"], tor / 2, L)]
 
-ERWARTET = {
-    1: [None, 39, sqrt(39)],
-    2: [None, 52 - 48 * c(40), sqrt(52 - 48 * c(40)), seite(4, 6, 80), None],
-    3: [sqrt(19), sqrt(34), R(-1, 2), 7, None],
-    4: [None, R(1, 5), deg(acos(R(1, 5))), winkel(6, 7, 5), 180 - deg(acos(R(1, 5))) - winkel(6, 7, 5)],
-    5: [None, seite(120, 150, 65), winkel(120, seite(120, 150, 65), 150)],
-    6: [t6_b, None, winkel(t6_b, 5, 7), 132 - winkel(t6_b, 5, 7), None],
-    7: [None, R(-2, 7), deg(acos(R(-2, 7))), None, winkel(9, 7, 4), 180 - deg(acos(R(-2, 7))) - winkel(9, 7, 4)],
-    8: [36, 27, seite(27, 36, 72), seite(54, 72, 72)],
-    9: [21, None, winkel(6, 8, 11), 10, R(-39, 24), None],
-    10: [125, seite(8, 5, 55), seite(8, 5, 125), 178, None],
-    11: [t11_a, deg(asin(7 * s(40) / t11_a)), winkel(t11_a, 4, 7), 140 - winkel(t11_a, 4, 7), None],
-    # ∠CBA unabhängig über den Sinussatz (spitz, da nicht gegenüber der längsten Seite)
-    12: [t12_ab, t12_A, None, deg(asin(850 * s(58) / t12_ab)), t12_ab * R(6, 14)],
-    13: [t13_B, 500 * s(t13_B), t13_D, 500 * s(t13_B) + 525 * s(t13_D)],
-    14: [t14_p, t14_q, -t14_p / 2 + t14_w, -t14_p / 2 - t14_w, None],
-    15: [winkel(16, 19, tor), t15_L, seite(16, tor / 2, t15_L)],
-}
 
-js = "const {AUFGABEN}=require('./js/aufgaben.js');console.log(JSON.stringify(AUFGABEN.map(a=>a.teile.map(t=>t.typ==='auswahl'?null:t.wert))))"
-werte = json.loads(subprocess.run(["node", "-e", js], cwd=wurzel, capture_output=True, text=True, check=True).stdout)
+js = ("const m=require('./js/aufgaben.js');console.log(JSON.stringify(m.BAU.map(b=>b.varianten.map((v,i)=>"
+      "({v,werte:m.baue(b.id,i).teile.map(t=>(t.typ==='auswahl'||t.typ==='begruendung')?null:t.wert)})))))")
+daten = json.loads(subprocess.run(["node", "-e", js], cwd=wurzel, capture_output=True, text=True, check=True).stdout)
 
-fehler = 0
-for nr, soll in ERWARTET.items():
-    ist = werte[nr - 1]
-    if len(ist) != len(soll):
-        print(f"Aufgabe {nr}: {len(ist)} Teilaufgaben im Code, {len(soll)} in der Zweitrechnung")
-        fehler += 1
-        continue
-    for i, (x, y) in enumerate(zip(ist, soll)):
-        if (x is None) != (y is None):
-            print(f"Aufgabe {nr}{chr(97 + i)}: Auswahl/Zahl passt nicht")
+fehler = pruef = 0
+for nr, varianten in enumerate(daten, start=1):
+    for i, d in enumerate(varianten):
+        name = f"Aufgabe {nr}, Zahlensatz {'ABCDE'[i]}"
+        soll, ist = erwartet(nr, d["v"]), d["werte"]
+        if len(ist) != len(soll):
+            print(f"{name}: {len(ist)} Teilaufgaben im Code, {len(soll)} in der Zweitrechnung")
             fehler += 1
-        elif y is not None and abs(x - float(y.evalf(15) if hasattr(y, "evalf") else y)) > 1e-9 * max(1, abs(x)):
-            print(f"Aufgabe {nr}{chr(97 + i)}: Code {x} ≠ sympy {float(y)}")
-            fehler += 1
-print(f"{fehler} Abweichung(en)." if fehler else "Alle Sollwerte stimmen mit der sympy-Rechnung überein.")
+            continue
+        for k, (x, y) in enumerate(zip(ist, soll)):
+            if (x is None) != (y is None):
+                print(f"{name}{chr(97 + k)}: Auswahl/Zahl passt nicht")
+                fehler += 1
+            elif y is not None:
+                pruef += 1
+                if abs(x - float(y.evalf(15) if hasattr(y, "evalf") else y)) > 1e-9 * max(1, abs(x)):
+                    print(f"{name}{chr(97 + k)}: Code {x} ≠ sympy {float(y)}")
+                    fehler += 1
+print(f"{fehler} Abweichung(en)." if fehler else f"Alle {pruef} Sollwerte aller Zahlensätze stimmen mit der sympy-Rechnung überein.")
 sys.exit(1 if fehler else 0)
