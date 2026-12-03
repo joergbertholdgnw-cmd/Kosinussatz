@@ -6,8 +6,9 @@ Lernapp mit 15 aufeinander aufbauenden Aufgaben zum Kosinussatz. Sie richtet sic
 - **★★ Standard** (6–10): Dreiecke vollständig berechnen, typische Fehler finden, Dreiecksart ohne Winkelberechnung, Dreiecksungleichung, Parallelogramm.
 - **★★★ Expert** (11–15): Sinussatz-Falle bei stumpfen Winkeln, Methodenwahl Sinus- oder Kosinussatz, Flächeninhalt, SsW als quadratische Gleichung, Vermessung.
 - Jede Aufgabe hat eine maßstäbliche Planfigur (gegeben schwarz, gesucht farbig), manche Teilaufgaben eine eigene Teilfigur.
+- Falsche Eingaben werden diagnostiziert: Die App erkennt typische Fehler (Modus RAD, Klammerfehler, vergessene oder zu frühe Wurzel, Vorzeichen, 180° − Winkel, Seite und Winkel vertauscht, Wert einer anderen Teilaufgabe, zu früh gerundet) und nennt sie in der Rückmeldung. Im Adminbereich stehen die erkannten Fehler als Stichwort neben den Eingaben und je Person zusammengefasst. Aufgabenbezogene Fehler stehen in `js/aufgaben.js` unter `FEHLER`.
 - Jede Teilaufgabe hat zwei gestufte Hilfen. Rechenaufgaben werden mit ±1 % Toleranz geprüft (zwei Versuche), Auswahlfragen mit einem Versuch.
-- **„Zeige mir den Lösungsweg“**: Auf Wunsch zeigt die App den vollständigen Lösungsweg einer Teilaufgabe. Die Teilaufgabe zählt dann als nicht gelöst, und die ganze Aufgabe wird im Adminbereich als **„✗ LW“ (nicht gelöst, Lösungsweg angesehen)** gekennzeichnet.
+- **„Zeige mir den Lösungsweg“**: Auf Wunsch zeigt die App den vollständigen Lösungsweg einer Teilaufgabe. Die Teilaufgabe zählt dann als nicht gelöst, und die ganze Aufgabe wird im Adminbereich als **„✗ LW“ (nicht gelöst, Lösungsweg angesehen)** gekennzeichnet. Nach der eigenen Antwort (richtig oder nach zwei Fehlversuchen) kann der Lösungsweg ohne Folgen nachgelesen werden.
 - Wer zweimal beim selben Thema scheitert, bekommt eine Merkkarte zur Wiederholung.
 - Anmeldung, Gerätebindung, Abmelden und Adminbereich funktionieren wie in der App „Körperberechnungen mit Sternen“.
 
@@ -51,8 +52,10 @@ Im Repository **Settings → Pages**: Quelle „Deploy from a branch“, den Bra
 
 Alle Aufgaben stehen in [`js/aufgaben.js`](js/aufgaben.js); die Sollwerte werden dort aus den Angaben berechnet. Eine Übersicht mit Lösungen, Lösungswegen und Hilfen steht in [`AUFGABEN.md`](AUFGABEN.md). Nach jeder Änderung:
 
+Voraussetzung: Node.js und Python mit sympy (einmalig `pip install sympy`).
+
 ```
-node tools/pruefe-aufgaben.js            # Aufbau, Niveaus, Rundung, Eingabe-Erkennung
+node tools/pruefe-aufgaben.js            # Aufbau, Niveaus, Rundung, Eingabe- und Fehlererkennung
 python tools/nachrechnen.py              # unabhängige Zweitrechnung aller Sollwerte mit sympy
 node tools/durchsicht.js > AUFGABEN.md   # Übersicht für die Durchsicht neu erzeugen
 ```

@@ -2,7 +2,7 @@
 // Die Sollwerte selbst rechnet tools/nachrechnen.py unabhängig mit sympy nach.
 // Aufruf: node tools/pruefe-aufgaben.js
 const { AUFGABEN, WIEDERHOLUNG } = require("../js/aufgaben.js");
-const { zahlenAusEingabe, istRichtig } = require("../js/pruefen.js");
+const { zahlenAusEingabe, istRichtig, diagnose } = require("../js/pruefen.js");
 
 let fehler = 0;
 const melde = (text) => { fehler++; console.log("FEHLER: " + text); };
@@ -30,6 +30,11 @@ AUFGABEN.forEach((a, i) => {
     if (!Number.isFinite(t.wert)) { melde(`${name}: Wert ist keine Zahl`); continue; }
     // Auf zwei Nachkommastellen gerundete Eingaben müssen als richtig gelten
     if (!istRichtig(deutsch(t.wert, 2), t.wert)) melde(`${name}: gerundete Eingabe ${deutsch(t.wert, 2)} wird abgelehnt`);
+    // Typische Fehlerwerte dürfen nicht als richtig gelten und müssen erkannt werden
+    for (const f of t.fehler || []) {
+      if (istRichtig(deutsch(f.wert, 3), t.wert)) melde(`${name}: Fehlerwert ${f.wert} gilt als richtig`);
+      if (!diagnose(deutsch(f.wert, 3), t, a)) melde(`${name}: Fehlerwert ${f.wert} wird nicht erkannt`);
+    }
     // Hilfen dürfen das Ergebnis nicht verraten
     for (const h of t.hilfen) for (const g of [deutsch(t.wert, 2), deutsch(t.wert, 1)])
       if (Math.abs(t.wert) >= 10 && h.includes(g)) melde(`${name}: Hilfe enthält das Ergebnis ${g}`);
