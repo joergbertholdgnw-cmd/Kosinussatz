@@ -157,3 +157,7 @@ tr.klickbar:hover td:first-child { text-decoration: underline; }
 .lw-marke { color: var(--schlecht); font-weight: 700; }
 .karte.nicht-geloest { border-left: 5px solid var(--schlecht); }
 td.lw { font-size: .8rem; }.skizze-svg .flaeche-hell { fill-opacity: .7; }
+
+/* Nur für Screenreader */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.diag { color: var(--mittel); font-size: .85em; }

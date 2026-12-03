@@ -13,7 +13,7 @@
   const mitEinheit = (x, e) => (e === "°" ? `${x}°` : e ? `${x} ${e}` : `${x}`);
 
   const LOB = ["Stark gerechnet!", "Richtig, weiter so!", "Genau!", "Sauber gelöst!", "Treffer!", "Das sitzt!"];
-  const NOCHMAL = ["Noch nicht ganz. Prüfe, ob Seite und Winkel richtig zusammengehören.", "Fast? Hast du am Ende die Wurzel gezogen?", "Noch nicht richtig. Steht dein Taschenrechner auf DEG?", "Noch nicht richtig. Ein Blick in die Hilfe kann sich lohnen.", "Hast du ungerundet weitergerechnet? Versuch es noch einmal."];
+  const NOCHMAL = "Noch nicht richtig. Prüfe deinen Ansatz Schritt für Schritt oder hol dir eine Hilfe.";
 
   // ───────────── Zustand ─────────────
   let stand = Speicher.lies(STAND, null);
@@ -43,9 +43,10 @@
   }
   const erledigt = () => AUFGABEN.filter((a) => stand.aufgaben[a.id]?.abgeschlossen);
 
-  // Antwortmöglichkeiten fest, aber je Teilaufgabe verschieden gemischt
+  // Antwortmöglichkeiten je Teilaufgabe und je Person verschieden gemischt, beim Neuladen aber gleich
   function reihenfolge(a, t) {
-    let s = a.id * 31 + t.id.charCodeAt(0);
+    const person = [...String(stand.id || "")].reduce((h, z) => (h * 33 + z.charCodeAt(0)) % 233280, 7);
+    let s = (a.id * 31 + t.id.charCodeAt(0) + person * 97) % 233280;
     const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
     return t.optionen.map((_, i) => [i, r()]).sort((x, y) => x[1] - y[1]).map(([i]) => i);
   }
@@ -238,7 +239,8 @@
           <p class="einleitung">${a.einleitung}</p>
           <figure class="skizze">${skizze(a.skizze)}<figcaption>Planfigur: gegeben schwarz, gesucht <span class="gesucht-farbe">farbig</span></figcaption></figure>
         </div>
-        <p class="klein">Gib Zahlen ohne Einheit ein. Runde Längen und Winkel auf zwei Nachkommastellen, Kosinuswerte auf vier. Rechne mit ungerundeten Zwischenergebnissen weiter. Pro Rechenaufgabe hast du zwei Versuche, bei Auswahlfragen einen. Den Lösungsweg kannst du dir jederzeit zeigen lassen, die Teilaufgabe zählt dann aber als nicht gelöst.</p>
+        <p class="klein">Gib Zahlen ohne Einheit ein. Runde Längen und Winkel auf zwei Nachkommastellen, Kosinuswerte auf vier. Rechne mit ungerundeten Zwischenergebnissen weiter. Pro Rechenaufgabe hast du zwei Versuche, bei Auswahlfragen einen.</p>
+        <p class="klein"><b>Punkte:</b> 2 Punkte für eine richtige Antwort im ersten Versuch, 1 Punkt im zweiten. Hilfen kosten keine Punkte. Den Lösungsweg kannst du dir vorher zeigen lassen, die Teilaufgabe zählt dann aber als nicht gelöst. Nach deiner Antwort kannst du ihn ohne Folgen nachlesen.</p>
         <ol class="teile">`;
     for (const t of a.teile) html += `<li class="teil" id="teil-${t.id}">${teilHtml(a, t)}</li>`;
     html += `</ol><div id="abschluss"></div></article>`;
@@ -262,12 +264,18 @@
     else if (ts.lw && !ts.versuche) rueck = `<p class="rueck mittel">👁 Lösungsweg angesehen. Die Teilaufgabe zählt als nicht gelöst. Rechne sie trotzdem einmal selbst nach!</p>`;
     else if (ts.fertig && ts.richtig) rueck = `<p class="rueck gut">✓ Richtig${ts.versuche === 1 && !istAuswahl(t) ? " im ersten Versuch" : ""}: ${esc(antwortText(t, letzte))}</p>`;
     else if (ts.fertig && istAuswahl(t)) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig. Richtig ist: ${t.optionen[t.richtig]}</p>`;
-    else if (ts.fertig) rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${K.KONTROLLWERT_ZEIGEN ? ` Zum Weiterrechnen: Kontrollwert ≈ ${mitEinheit(zahl(t.wert), t.einheit)}. Überlege, wo dein Fehler lag.` : ""}</p>`;
-    else if (ts.versuche === 1) rueck = `<p class="rueck mittel">${zufall(NOCHMAL)} Du hast noch einen Versuch.</p>`;
+    else if (ts.fertig) {
+      const d = diagnose(letzte, t, a);
+      rueck = `<p class="rueck schlecht">✗ Leider nicht richtig.${d ? ` Vermutlich: ${d.text}` : ""}${K.KONTROLLWERT_ZEIGEN ? ` Zum Weiterrechnen: Kontrollwert ≈ ${mitEinheit(zahl(t.wert), t.einheit)}.` : ""}</p>`;
+    } else if (ts.versuche === 1) {
+      const d = diagnose(letzte, t, a);
+      rueck = `<p class="rueck mittel">${d ? d.text : NOCHMAL} Du hast noch einen Versuch.</p>`;
+    }
 
     const hilfen = t.hilfen.slice(0, ts.hilfen).map((h, i) => `<p class="hilfe"><b>Hilfe ${i + 1}:</b> ${h}</p>`).join("");
     const teilskizze = t.skizze ? `<figure class="teil-skizze">${skizze(t.skizze)}<figcaption>Teilfigur</figcaption></figure>` : "";
-    const lwKnopf = !ts.lw && !(ts.fertig && ts.richtig) ? `<button class="knopf leise lw-knopf" type="button">🔎 Zeige mir den Lösungsweg</button>` : "";
+    const lwKnopf = !ts.fertig ? `<button class="knopf leise lw-knopf" type="button">🔎 Zeige mir den Lösungsweg</button>`
+      : !ts.lw && !ts.nachgelesen ? `<button class="knopf leise lw-knopf" type="button">📖 Lösungsweg nachlesen</button>` : "";
     let eingabe = "";
     if (!ts.fertig) {
       const hilfeKnopf = ts.hilfen < t.hilfen.length ? `<button class="knopf leise hilfe-knopf" type="button">💡 Hilfe ${ts.hilfen + 1}</button>` : "";
@@ -284,7 +292,7 @@
           <button class="knopf haupt" type="submit">Prüfen</button>${hilfeKnopf}${lwKnopf}</form>`;
       }
     }
-    const weg = ts.lw ? `<div class="loesungsweg"><b>Lösungsweg:</b><br>${t.weg}</div>` : "";
+    const weg = ts.lw || ts.nachgelesen ? `<div class="loesungsweg"><b>Lösungsweg:</b><br>${t.weg}</div>` : "";
     return `
       <div class="teil-kopf"><b>${t.id})</b> <span class="sterne klein-sterne">${sterne(t.niveau)}</span></div>
       ${teilskizze}
@@ -292,7 +300,7 @@
       ${hilfen}
       ${eingabe}
       ${rueck}
-      ${ts.fertig && !ts.lw && lwKnopf ? `<div class="knopfreihe">${lwKnopf}</div>` : ""}
+      ${ts.fertig && lwKnopf ? `<div class="knopfreihe">${lwKnopf}</div>` : ""}
       ${weg}`;
   }
 
@@ -311,7 +319,7 @@
         ts.eingaben.push(gewaehlt.value);
         ts.fertig = true;
         ts.richtig = Number(gewaehlt.value) === t.richtig;
-        if (ts.richtig) toast(zufall(LOB)); else satzFehler(t.satz);
+        if (ts.richtig) toast(zufall(LOB), 1800, true); else satzFehler(t.satz);
       } else {
         const feld = form.querySelector("input");
         const wert = feld.value.trim();
@@ -321,7 +329,7 @@
         ts.eingaben.push(wert);
         if (istRichtig(wert, t.wert)) {
           ts.richtig = true; ts.fertig = true;
-          toast(zufall(LOB));
+          toast(zufall(LOB), 1800, true);
         } else if (ts.versuche >= 2) {
           ts.fertig = true;
           satzFehler(t.satz);
@@ -329,6 +337,7 @@
       }
       speichern();
       neuZeichnen(a, t);
+      ansagen(document.querySelector(`#teil-${t.id} .rueck`)?.textContent || "");
     });
     const feld = form.querySelector("input:not([type=radio])");
     if (feld) feld.addEventListener("input", () => feld.setCustomValidity(""));
@@ -336,16 +345,23 @@
     if (hk) hk.addEventListener("click", () => { teilStand(a.id, t.id).hilfen++; speichern(); neuZeichnen(a, t, true); });
   }
 
-  // Lösungsweg zeigen: Die Teilaufgabe ist damit beendet und zählt als nicht gelöst.
-  function loesungswegZeigen(a, t) {
+  // Lösungsweg vor der eigenen Antwort: Die Teilaufgabe ist damit beendet und zählt als nicht gelöst.
+  // Nach der Antwort (richtig oder nach zwei Fehlversuchen) darf er ohne Folgen nachgelesen werden.
+  async function loesungswegZeigen(a, t) {
     const ts = teilStand(a.id, t.id);
-    if (!ts.fertig && !confirm("Lösungsweg anzeigen? Diese Teilaufgabe zählt dann als nicht gelöst, und deine Lehrkraft sieht, dass du den Lösungsweg angeschaut hast.")) return;
-    if (!ts.fertig) satzFehler(t.satz);
-    ts.lw = true;
-    ts.fertig = true;
+    if (ts.fertig) ts.nachgelesen = true;
+    else {
+      const ok = await bestaetigen("Lösungsweg anzeigen?", "Diese Teilaufgabe zählt dann als nicht gelöst, und deine Lehrkraft sieht, dass du den Lösungsweg angeschaut hast. Nach deiner eigenen Antwort kannst du ihn dagegen ohne Folgen nachlesen.", "Ja, anzeigen");
+      if (!ok) return;
+      satzFehler(t.satz);
+      ts.lw = true;
+      ts.fertig = true;
+    }
     speichern();
     neuZeichnen(a, t);
-    document.querySelector(`#teil-${t.id} .loesungsweg`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const weg = document.querySelector(`#teil-${t.id} .loesungsweg`);
+    weg?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (weg) ansagen(weg.textContent);
   }
 
   function neuZeichnen(a, t, fokus) {
@@ -395,8 +411,8 @@
       </section>`;
     box.querySelector("[data-weiter]")?.addEventListener("click", (e) => zeigeAufgabe(+e.currentTarget.dataset.weiter));
     document.getElementById("zurUebersicht").addEventListener("click", zeigeUebersicht);
-    document.getElementById("nochmal").addEventListener("click", () => {
-      if (!confirm("Aufgabe noch einmal von vorn rechnen? Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.")) return;
+    document.getElementById("nochmal").addEventListener("click", async () => {
+      if (!(await bestaetigen("Aufgabe neu rechnen?", "Du rechnest die Aufgabe noch einmal von vorn. Dein bisheriges Ergebnis bleibt bei deiner Lehrkraft gespeichert.", "Ja, neu rechnen"))) return;
       const durchgang = (st.durchgang || 1) + 1;
       stand.aufgaben[a.id] = { teile: {}, abgeschlossen: false, durchgang };
       speichern();
@@ -439,14 +455,14 @@
     const w = WIEDERHOLUNG[satz];
     overlay(`
       ${automatisch ? `<p class="klein">Bei diesem Thema hat es jetzt ${stand.satzFehler[satz]}-mal nicht geklappt. Eine kurze Wiederholung hilft!</p>` : ""}
-      <h2>🔁 ${w.name}</h2>
+      <h2 id="dialog-titel">🔁 ${w.name}</h2>
       <p class="merke">${w.merke}</p>
       ${w.tipps.length ? `<h3>Typische Stolperstellen</h3><ul>${w.tipps.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
       ${w.buch ? `<p><b>Auftrag:</b> ${w.buch}</p>` : ""}`);
   }
 
   function zeigeFormeln() {
-    overlay(`<h2>📐 Formeln</h2>
+    overlay(`<h2 id="dialog-titel">📐 Formeln</h2>
       <h3>Kosinussatz</h3><p class="merke">a² = b² + c² − 2bc · cos α<br>b² = a² + c² − 2ac · cos β<br>c² = a² + b² − 2ab · cos γ</p>
       <h3>Nach dem Winkel umgestellt</h3><p class="merke">cos α = (b² + c² − a²) / (2bc)<br>cos β = (a² + c² − b²) / (2ac)<br>cos γ = (a² + b² − c²) / (2ab)</p>
       <h3>Sinussatz und Flächeninhalt</h3><p class="merke">a / sin α = b / sin β = c / sin γ<br>A = ½ · a · b · sin γ</p>
@@ -462,54 +478,85 @@
   }
 
   // Leert das Gerät für die nächste Person; gesendete Ergebnisse bleiben bei der Lehrkraft.
-  function abmelden() {
-    document.querySelector(".overlay")?.remove();
+  async function abmelden() {
     const wartend = Speicher.offen();
+    const ok = await bestaetigen("Abmelden?", `Deine abgeschlossenen Aufgaben sind bei deiner Lehrkraft gespeichert. Auf diesem Gerät wird dein Fortschritt gelöscht, damit die nächste Person neu beginnen kann.${wartend ? `</p><p class="hinweis-demo">${wartend} Ergebnis(se) warten noch auf Internet. Sie bleiben auf diesem Gerät und werden automatisch nachgeschickt.` : ""}`, "Ja, abmelden");
+    if (!ok) return;
+    stand = null;
+    Speicher.schreib(STAND, null);
+    zeigeStart();
+    window.scrollTo(0, 0);
+    toast("Abgemeldet. Das Gerät ist frei für die nächste Person.", 2600);
+  }
+
+  // Dialog mit Fokusführung: Fokus bleibt im Dialog und kehrt beim Schließen zurück; Escape schließt.
+  function dialog(html, beimSchliessen) {
+    document.querySelector(".overlay")?.dispatchEvent(new Event("schliessen"));
+    const vorher = document.activeElement;
     const o = document.createElement("div");
     o.className = "overlay";
-    o.innerHTML = `<div class="overlay-box" role="dialog" aria-modal="true">
-      <h2>Abmelden?</h2>
-      <p>Deine abgeschlossenen Aufgaben sind bei deiner Lehrkraft gespeichert. Auf diesem Gerät wird dein Fortschritt gelöscht, damit die nächste Person neu beginnen kann.</p>
-      ${wartend ? `<p class="hinweis-demo">${wartend} Ergebnis(se) warten noch auf Internet. Sie bleiben auf diesem Gerät und werden automatisch nachgeschickt.</p>` : ""}
-      <button class="knopf haupt" id="abmeldenJa">Ja, abmelden</button>
-      <button class="knopf leise schliessen">Abbrechen</button></div>`;
+    o.innerHTML = `<div class="overlay-box" role="dialog" aria-modal="true" aria-labelledby="dialog-titel">${html}</div>`;
     document.body.appendChild(o);
-    const zu = () => o.remove();
-    o.querySelector(".schliessen").addEventListener("click", zu);
-    o.addEventListener("click", (e) => { if (e.target === o) zu(); });
-    o.querySelector("#abmeldenJa").addEventListener("click", () => {
-      stand = null;
-      Speicher.schreib(STAND, null);
-      zu();
-      zeigeStart();
-      window.scrollTo(0, 0);
-      toast("Abgemeldet. Das Gerät ist frei für die nächste Person.", 2600);
+    let offen = true;
+    const zu = (wert) => {
+      if (!offen) return;
+      offen = false;
+      o.remove();
+      if (vorher && document.contains(vorher)) vorher.focus();
+      if (beimSchliessen) beimSchliessen(wert);
+    };
+    o.addEventListener("schliessen", () => zu(false));
+    o.addEventListener("click", (e) => { if (e.target === o) zu(false); });
+    o.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); zu(false); return; }
+      if (e.key !== "Tab") return;
+      const fokusierbar = [...o.querySelectorAll("button, [href], input, [tabindex]:not([tabindex='-1'])")];
+      const erstes = fokusierbar[0], letztes = fokusierbar[fokusierbar.length - 1];
+      if (e.shiftKey && document.activeElement === erstes) { e.preventDefault(); letztes.focus(); }
+      else if (!e.shiftKey && document.activeElement === letztes) { e.preventDefault(); erstes.focus(); }
     });
-    o.querySelector("#abmeldenJa").focus();
+    return { o, zu };
   }
 
   function overlay(inhalt) {
-    document.querySelector(".overlay")?.remove();
-    const o = document.createElement("div");
-    o.className = "overlay";
-    o.innerHTML = `<div class="overlay-box" role="dialog" aria-modal="true">${inhalt}<button class="knopf haupt schliessen">Verstanden</button></div>`;
-    document.body.appendChild(o);
-    const zu = () => o.remove();
-    o.querySelector(".schliessen").addEventListener("click", zu);
-    o.addEventListener("click", (e) => { if (e.target === o) zu(); });
+    const { o, zu } = dialog(`${inhalt}<button class="knopf haupt schliessen">Verstanden</button>`);
+    o.querySelector(".schliessen").addEventListener("click", () => zu(true));
     o.querySelector(".schliessen").focus();
   }
 
-  function toast(text, dauer = 1800) {
+  // Ersatz für confirm(): liefert true bei Bestätigung
+  function bestaetigen(titel, text, ja) {
+    return new Promise((fertig) => {
+      const { o, zu } = dialog(`<h2 id="dialog-titel">${titel}</h2><p>${text}</p>
+        <div class="knopfreihe"><button class="knopf haupt ja">${ja}</button><button class="knopf leise nein">Abbrechen</button></div>`, fertig);
+      o.querySelector(".ja").addEventListener("click", () => zu(true));
+      o.querySelector(".nein").addEventListener("click", () => zu(false));
+      o.querySelector(".ja").focus();
+    });
+  }
+
+  // Unsichtbarer Bereich, den Screenreader vorlesen
+  const ansage = document.createElement("div");
+  ansage.className = "nur-vorlesen";
+  ansage.setAttribute("role", "status");
+  ansage.setAttribute("aria-live", "polite");
+  document.body.appendChild(ansage);
+  function ansagen(text) {
+    ansage.textContent = "";
+    setTimeout(() => { ansage.textContent = text; }, 60);
+  }
+
+  // still: nicht vorlesen, weil gleich eine ausführlichere Ansage folgt
+  function toast(text, dauer = 1800, still = false) {
     const t = document.createElement("div");
     t.className = "toast";
+    t.setAttribute("aria-hidden", "true");
     t.textContent = text;
     document.body.appendChild(t);
+    if (!still) ansagen(text);
     setTimeout(() => t.classList.add("weg"), dauer);
     setTimeout(() => t.remove(), dauer + 500);
   }
-
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelector(".overlay")?.remove(); });
 
   // ───────────── Start ─────────────
   Speicher.nachsenden().then((n) => { if (n) toast(`${n} gemerkte(s) Ergebnis(se) nachgeschickt.`); });

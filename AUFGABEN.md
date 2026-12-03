@@ -9,8 +9,8 @@ Im Dreieck ABC sind b = 5 cm, c = 7 cm und der Winkel α = 60° gegeben. Der Win
 **a) ★** Welche Seite kannst du mit dem Kosinussatz aus b, c und α direkt berechnen?
 
 - **[richtig]** die Seite a, denn sie liegt dem Winkel α gegenüber
-- die Seite b, denn sie liegt am Winkel α an
-- keine, dafür braucht man den Sinussatz
+- keine, zuerst braucht man β aus dem Sinussatz
+- die Seite a, aber nur wenn der Winkel α spitz ist
 - Thema: Aufbau des Kosinussatzes
 - Lösungsweg: Der Winkel α wird von b und c eingeschlossen. Die Seite, die ihm gegenüberliegt, ist a.<br>Deshalb gilt a² = b² + c² − 2bc · cos α, und a ist die gesuchte Seite.
 - Hilfe 1: Der Kosinussatz verbindet zwei Seiten, den Winkel zwischen ihnen und die dritte Seite.
@@ -110,9 +110,9 @@ Zwei Stäbe mit den Längen a = 3 cm und b = 5 cm sind im Punkt C mit einem Gele
 
 **e) ★★** Bei 120° ist c länger als bei 90°. Wähle die zutreffende Begründung.
 
-- **[richtig]** Weil cos γ für stumpfe Winkel negativ ist: Der Term 2ab · cos γ wird dann nicht abgezogen, sondern addiert.
-- Weil der Kosinussatz für stumpfe Winkel nicht gilt und man Pythagoras nehmen muss.
-- Weil man bei stumpfen Winkeln den Taschenrechner auf RAD stellen muss.
+- **[richtig]** cos γ ist für stumpfe Winkel negativ, deshalb wird insgesamt etwas addiert.
+- Die Seite c wächst proportional zum Winkel, und 120° ist mehr als 90°.
+- Für stumpfe Winkel lautet die Formel c² = a² + b² + 2ab · cos γ.
 - Thema: Kosinus stumpfer Winkel
 - Lösungsweg: γ = 60°: cos γ > 0, es wird etwas abgezogen, c ist kleiner als beim rechten Winkel.<br>γ = 90°: cos γ = 0, es bleibt der Satz des Pythagoras.<br>γ = 120°: cos γ < 0, „minus mal minus“ – es wird addiert, c wird größer.
 - Hilfe 1: Vergleiche deine Rechnungen in a, b und d: Was passiert jeweils mit dem Term 2ab · cos γ?
@@ -132,7 +132,7 @@ Von einem Dreieck kennt man nur die drei Seiten: a = 5 cm, b = 6 cm und c = 7 cm
 - Hilfe 1: Starte mit c² = a² + b² − 2ab · cos γ und stelle nach cos γ um.
 - Hilfe 2: Im Zähler stehen die Quadrate der beiden Seiten, die γ einschließen, minus das Quadrat der gegenüberliegenden Seite.
 
-**b) ★** Berechne den Wert von cos γ. Runde auf zwei Nachkommastellen.
+**b) ★** Berechne den Wert von cos γ. Runde auf vier Nachkommastellen.
 
 - Lösung: **0,2 ** (Kosinussatz: Winkel (SSS))
 - Lösungsweg: cos γ = (25 + 36 − 49) / 60 = 12 / 60 = 0,2
@@ -167,9 +167,9 @@ Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach 
 **a) ★** Welcher Fall liegt im Dreieck APB vor?
 
 - **[richtig]** SWS: zwei Seiten und der eingeschlossene Winkel
-- SSS: drei Seiten
-- WSW: eine Seite und zwei Winkel
-- SsW: zwei Seiten und ein nicht eingeschlossener Winkel
+- SSS: alle drei Seiten des Dreiecks
+- WSW: eine Seite und die zwei anliegenden Winkel
+- SsW: zwei Seiten und ein anliegender Winkel
 - Thema: Welcher Satz passt?
 - Lösungsweg: Gegeben sind PA, PB und der Winkel bei P. Er liegt zwischen den beiden Seiten. Das ist der Fall SWS, also hilft der Kosinussatz.
 - Hilfe 1: Wo liegt der gemessene Winkel? Zwischen welchen Strecken?
@@ -202,9 +202,9 @@ Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehl
 
 **b) ★★** Welches Vorgehen ist für den nächsten Schritt am sichersten?
 
-- **[richtig]** α mit dem Kosinussatz berechnen, denn α liegt der längsten Seite gegenüber und könnte stumpf sein
-- α mit dem Sinussatz berechnen, denn der Taschenrechner liefert immer den richtigen Winkel
-- γ mit dem Kosinussatz berechnen, denn γ liegt der längsten Seite gegenüber
+- **[richtig]** α mit dem Kosinussatz: α liegt der längsten Seite gegenüber und könnte stumpf sein
+- α mit dem Sinussatz: Mit b und β ist ein vollständiges Paar bekannt, das genügt
+- α mit dem Sinussatz: sin⁻¹ liefert auch stumpfe Winkel, wenn DEG eingestellt ist
 - Thema: Welcher Satz passt?
 - Lösungsweg: Die längste Seite ist a = 7 cm (b ≈ 5,21 cm, c = 5 cm). Nur α kann stumpf sein.<br>Der Kosinussatz liefert auch stumpfe Winkel eindeutig, deshalb berechnet man α am sichersten damit.
 - Hilfe 1: Welche Seite ist jetzt die längste: a, b oder c?
@@ -226,9 +226,9 @@ Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehl
 
 **e) ★★** Jonas hat für b ungefähr 1,64 cm herausbekommen. Er hat (7² + 5² − 2 · 7 · 5) · cos 48° gerechnet und daraus die Wurzel gezogen. Wähle die zutreffende Beschreibung seines Fehlers.
 
-- **[richtig]** Er hat die Klammer falsch gesetzt: Nur 2 · 7 · 5 · cos 48° wird von 7² + 5² abgezogen.
-- Er hat vergessen, die Wurzel zu ziehen.
-- Er hätte cos 48° durch sin 48° ersetzen müssen.
+- **[richtig]** Er hat die Klammer falsch gesetzt: Nur 2 · 7 · 5 · cos 48° wird abgezogen.
+- Er hat die Wurzel zu früh gezogen: erst √(7² + 5²), dann den Rest abziehen.
+- Er hat richtig gerechnet, nur der Taschenrechner stand auf RAD statt DEG.
 - Thema: Kosinussatz: dritte Seite (SWS)
 - Lösungsweg: Jonas: (49 + 25 − 70) · cos 48° = 4 · 0,6691 ≈ 2,68, Wurzel ≈ 1,64. Das ist zu klein.<br>Richtig: b² = 49 + 25 − (70 · cos 48°). Das Produkt 2 · 7 · 5 · cos 48° wird als Ganzes abgezogen, deshalb gehören 7² + 5² nicht mit in die Klammer.
 - Hilfe 1: Vergleiche Jonas' Eingabe genau mit dem Kosinussatz b² = a² + c² − 2ac · cos β.
@@ -238,17 +238,17 @@ Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehl
 
 Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei Winkel.
 
-**a) ★★** Mit welchem Winkel fängst du am besten an?
+**a) ★★** Du willst nur einen Winkel mit dem Kosinussatz berechnen und danach mit dem Sinussatz weiterrechnen. Mit welchem Winkel fängst du an?
 
-- **[richtig]** mit β, denn er liegt der längsten Seite b gegenüber
-- mit α, denn er liegt der kürzesten Seite gegenüber
-- egal, alle drei sind sicher spitz
+- **[richtig]** mit β, denn β liegt der längsten Seite gegenüber und kann stumpf sein
+- mit α, denn α liegt der kürzesten Seite gegenüber und ist leicht zu rechnen
+- egal, denn der Sinussatz liefert danach jeden Winkel eindeutig
 - Thema: Welcher Satz passt?
 - Lösungsweg: Die längste Seite ist b = 9 cm. Ihr gegenüber liegt der größte Winkel β. Nur er kann stumpf sein, deshalb beginnt man mit ihm.
 - Hilfe 1: Welcher Winkel könnte stumpf sein?
 - Hilfe 2: Der größte Winkel liegt der längsten Seite gegenüber. Bestimmt man ihn zuerst, sind die beiden anderen sicher spitz.
 
-**b) ★★** Berechne cos β. Runde auf zwei Nachkommastellen.
+**b) ★★** Berechne cos β. Runde auf vier Nachkommastellen.
 
 - Lösung: **-0,29 ** (Kosinussatz: Winkel (SSS))
 - Lösungsweg: cos β = (16 + 49 − 81) / (2 · 4 · 7) = −16 / 56 ≈ −0,2857<br>Der Wert ist negativ: β ist stumpf.
@@ -264,20 +264,20 @@ Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei W
 
 **d) ★★** Mia hat so gerechnet: 81 = 16 + 49 − 56 · cos β ⇒ 81 − 65 = 56 · cos β ⇒ cos β ≈ 0,29 ⇒ β ≈ 73,4°. Wähle die zutreffende Beschreibung ihres Fehlers.
 
-- **[richtig]** Vorzeichenfehler: Aus 81 = 65 − 56 · cos β folgt 16 = −56 · cos β, also ist cos β negativ.
-- Mia hätte zuerst die Wurzel aus 81 ziehen müssen.
-- Mia hat richtig gerechnet, der Taschenrechner stand auf RAD.
+- **[richtig]** Vorzeichenfehler: Aus 81 = 65 − 56 · cos β folgt 16 = −56 · cos β, also cos β < 0.
+- Reihenfolge: Sie hätte zuerst durch 56 teilen und erst dann 65 abziehen müssen.
+- Kein Fehler: Mit dem Kosinussatz berechnete Winkel sind nie größer als 90°.
 - Thema: Kosinus stumpfer Winkel
 - Lösungsweg: Aus 81 = 65 − 56 · cos β folgt 81 − 65 = −56 · cos β, also cos β = −16/56 ≈ −0,29. Mia hat das Minuszeichen verloren.<br>Schon vor dem Rechnen erkennbar: 81 > 65, also ist β stumpf und cos β muss negativ sein.
 - Hilfe 1: Prüfe den zweiten Umformungsschritt: Was passiert mit dem Minuszeichen vor 56 · cos β?
 - Hilfe 2: Schon vorher erkennbar: 9² = 81 ist größer als 4² + 7² = 65. Was bedeutet das für β?
 
-**e) ★★** Berechne α.
+**e) ★★** Berechne α mit dem Sinussatz.
 
-- Lösung: **25,21 °** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos α = (81 + 49 − 16) / (2 · 9 · 7) = 114 / 126 ≈ 0,9048<br>α ≈ 25,21°
-- Hilfe 1: α wird von b und c eingeschlossen.
-- Hilfe 2: cos α = (b² + c² − a²) / (2bc)
+- Lösung: **25,21 °** (Sinussatz)
+- Lösungsweg: sin α = 4 · sin 106,60° / 9 ≈ 0,4259<br>α ≈ 25,21°<br>α liegt nicht der längsten Seite gegenüber und ist deshalb sicher spitz. sin⁻¹ liefert also den richtigen Winkel.
+- Hilfe 1: Du kennst jetzt ein vollständiges Paar: die Seite b und ihren Gegenwinkel β. Welche Seite liegt α gegenüber?
+- Hilfe 2: sin α = a · sin β / b
 
 **f) ★** Bestimme γ.
 
@@ -324,7 +324,7 @@ Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es s
 
 **a) ★** Berechne die Differenz: Quadrat der längsten Seite minus die Summe der Quadrate der beiden kürzeren Seiten.
 
-- Lösung: **21 cm²** (Kosinus stumpfer Winkel)
+- Lösung: **21 cm²** (Rechnen mit Quadraten)
 - Lösungsweg: 11² − (6² + 8²) = 121 − 100 = 21 (cm²)
 - Hilfe 1: Die längste Seite ist 11 cm, die beiden kürzeren sind 6 cm und 8 cm.
 - Hilfe 2: Rechne 11² − (6² + 8²).
@@ -332,8 +332,8 @@ Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es s
 **b) ★★** Entscheide mithilfe von a, welche Art von Dreieck vorliegt.
 
 - **[richtig]** stumpfwinklig, denn 11² ist größer als 6² + 8²
-- spitzwinklig, denn 11² ist größer als 6² + 8²
-- rechtwinklig, denn 6 + 8 ist größer als 11
+- spitzwinklig, denn 11 ist kleiner als 6 + 8
+- rechtwinklig, denn 11² ist fast so groß wie 6² + 8²
 - Thema: Kosinus stumpfer Winkel
 - Lösungsweg: 121 > 100, also c² > a² + b².<br>Dann muss −2ab · cos γ positiv sein, also cos γ < 0. Ein negativer Kosinus gehört zu einem stumpfen Winkel: Das Dreieck ist stumpfwinklig.
 - Hilfe 1: Im Kosinussatz c² = a² + b² − 2ab · cos γ entscheidet cos γ, ob c² größer oder kleiner als a² + b² ist.
@@ -349,22 +349,22 @@ Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es s
 **d) ★★★** Die Seiten 6 cm und 8 cm bleiben. Berechne, wie lang die dritte Seite höchstens sein darf, damit das Dreieck nicht stumpfwinklig ist.
 
 - Lösung: **10 cm** (Satz des Pythagoras)
-- Lösungsweg: Grenzfall γ = 90°: c² = 6² + 8² = 100, also c = 10 cm.<br>Ist die dritte Seite höchstens 10 cm lang (und die längste Seite), ist das Dreieck nicht stumpfwinklig.
+- Lösungsweg: Grenzfall γ = 90°: c² = 6² + 8² = 100, also c = 10 cm.<br>Ist die dritte Seite höchstens 10 cm lang, ist der Winkel ihr gegenüber nicht stumpf.<br>Achtung, es gibt auch eine untere Grenze: Ist die dritte Seite kürzer als √(8² − 6²) = √28 ≈ 5,29 cm, wird der Winkel gegenüber der 8-cm-Seite stumpf. Nicht stumpfwinklig ist das Dreieck also für √28 cm ≤ x ≤ 10 cm.
 - Hilfe 1: Der Grenzfall zwischen spitz und stumpf ist der rechte Winkel.
 - Hilfe 2: Was wird aus dem Kosinussatz, wenn γ = 90° ist?
 
-**e) ★★** Lea will ein Dreieck mit den Seiten 8 cm, 3 cm und 4 cm berechnen. Berechne den Kosinus des Winkels gegenüber der 8-cm-Seite. Runde auf zwei Nachkommastellen.
+**e) ★★** Lea will ein Dreieck mit den Seiten 8 cm, 3 cm und 4 cm berechnen. Berechne den Kosinus des Winkels gegenüber der 8-cm-Seite. Runde auf vier Nachkommastellen.
 
 - Lösung: **-1,63 ** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos = (9 + 16 − 64) / 24 = −39 / 24 = −1,625 ≈ −1,63
+- Lösungsweg: cos = (9 + 16 − 64) / 24 = −39 / 24 = −1,625
 - Hilfe 1: Der Winkel gegenüber 8 cm wird von den Seiten 3 cm und 4 cm eingeschlossen.
 - Hilfe 2: cos = (3² + 4² − 8²) / (2 · 3 · 4). Erschrick nicht über das Ergebnis!
 
 **f) ★★** Der Taschenrechner meldet bei cos⁻¹(−1,625) einen Fehler. Wähle die zutreffende Erklärung.
 
 - **[richtig]** Es gibt kein solches Dreieck, denn 3 cm + 4 cm ist kürzer als 8 cm.
-- Der Winkel ist größer als 180°, das Dreieck ist überstumpf.
-- Lea muss den Taschenrechner auf RAD stellen.
+- Der Winkel ist größer als 180°, das Dreieck ist also überstumpf.
+- Der Winkel ist stumpf, man muss ihn mit dem Sinussatz bestimmen.
 - Thema: Kosinussatz: Winkel (SSS)
 - Lösungsweg: Ein Kosinuswert kleiner als −1 ist unmöglich. Geometrisch: 3 cm + 4 cm = 7 cm < 8 cm, die beiden kurzen Seiten treffen sich nicht. Die Dreiecksungleichung ist verletzt: Jede Seite muss kürzer sein als die Summe der beiden anderen.
 - Hilfe 1: Der Kosinus liegt immer zwischen −1 und 1. Was bedeutet ein Wert außerhalb?
@@ -397,16 +397,16 @@ Ein Parallelogramm ABCD hat die Seiten AB = 8 cm und AD = 5 cm. Der Winkel bei A
 
 **d) ★★** Berechne e² + f².
 
-- Lösung: **178 cm²** (Kosinus stumpfer Winkel)
+- Lösung: **178 cm²** (Rechnen mit Quadraten)
 - Lösungsweg: e² + f² ≈ 134,89 + 43,11 = 178
 - Hilfe 1: Nimm die ungerundeten Werte aus b und c.
 - Hilfe 2: Quadriere e und f und addiere. Oder schau dir die Zeilen e² = … und f² = … aus b und c an.
 
 **e) ★★★** Es fällt auf: e² + f² = 178 = 2 · (8² + 5²). Wähle die zutreffende Aussage.
 
-- **[richtig]** Das gilt in jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Kosinus-Terme beim Addieren aufheben.
-- Das gilt nur bei diesem Parallelogramm, weil 55° ein besonderer Winkel ist.
-- Das gilt nur in Rechtecken, weil dort e = f ist.
+- **[richtig]** In jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Terme aufheben.
+- Nur hier, weil 55° und 125° zusammen genau 180° ergeben; sonst klappt das nicht.
+- In jedem Viereck, weil die Diagonalen es immer in vier Teildreiecke zerlegen.
 - Thema: Kosinus stumpfer Winkel
 - Lösungsweg: f² = a² + b² − 2ab · cos α und e² = a² + b² − 2ab · cos(180° − α) = a² + b² + 2ab · cos α.<br>Beim Addieren heben sich die Kosinus-Terme auf: e² + f² = 2 · (a² + b²). Das gilt für jedes Parallelogramm (Parallelogrammgleichung).
 - Hilfe 1: Die beiden Winkel im Parallelogramm sind α und 180° − α. Wie hängen ihre Kosinuswerte zusammen?
@@ -447,8 +447,8 @@ Im Dreieck ABC sind b = 4 cm, c = 7 cm und α = 40° gegeben. Tom berechnet zuer
 **e) ★★★** Wähle die Faustregel, die Tom vor dem Fehler bewahrt hätte.
 
 - **[richtig]** Den Winkel gegenüber der längsten Seite immer mit dem Kosinussatz berechnen
-- Immer auf eine Nachkommastelle runden, bevor man weiterrechnet
-- Nach dem Kosinussatz nie wieder den Kosinussatz verwenden
+- Nach dem Kosinussatz immer mit dem Sinussatz weiterrechnen, das geht schneller
+- Beim Sinussatz immer den kleineren der beiden möglichen Winkel nehmen
 - Thema: Welcher Satz passt?
 - Lösungsweg: Nur der Winkel gegenüber der längsten Seite kann stumpf sein. Berechnet man ihn mit dem Kosinussatz, ist das Ergebnis eindeutig. Die übrigen Winkel sind dann sicher spitz, für sie darf man auch den Sinussatz nehmen.
 - Hilfe 1: Die Taste sin⁻¹ liefert nur Winkel bis 90°. Welcher Winkel im Dreieck kann stumpf sein?
@@ -474,9 +474,9 @@ Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem V
 
 **c) ★★★** Für den Winkel ∠CBA schlägt Ali den Sinussatz vor: sin(∠CBA) = 850 · sin 58° / AB. Entscheide, ob das sicher ist.
 
-- **[richtig]** Ja: Mit AB und 58° gibt es ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber, ist also sicher spitz.
-- Nein: Der Sinussatz gilt nur für SsW, hier braucht man den Kosinussatz.
-- Nein: Der Sinussatz braucht immer drei bekannte Winkel.
+- **[richtig]** Ja: AB und 58° sind ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber.
+- Ja: Der Sinussatz ist immer sicher, sobald ein vollständiges Paar aus Seite und Winkel bekannt ist.
+- Nein: Wer mit dem Kosinussatz begonnen hat, muss im selben Dreieck beim Kosinussatz bleiben.
 - Thema: Welcher Satz passt?
 - Lösungsweg: AB liegt dem Winkel 58° gegenüber: ein vollständiges Paar, also ist der Sinussatz anwendbar.<br>∠CBA liegt CA = 850 m gegenüber, nicht der längsten Seite CB. Er ist deshalb sicher spitz, und sin⁻¹ liefert den richtigen Wert.
 - Hilfe 1: Leitfrage: Kennst du jetzt eine Seite und ihren Gegenwinkel?
@@ -566,7 +566,7 @@ Gegeben sind a = 6 cm, b = 8 cm und α = 35°. Der Winkel α liegt nicht zwische
 - eines, denn eine Seite kann nur eine Länge haben
 - keines, denn bei SsW hilft der Kosinussatz nicht
 - Thema: SsW mit dem Kosinussatz
-- Lösungsweg: Beide Lösungen sind positiv (10,42 cm und 2,69 cm). Es gibt also zwei verschiedene Dreiecke.<br>Die Diskriminante entscheidet: positiv → zwei Lösungen, null → eine, negativ → kein Dreieck. Das passt zur Mehrdeutigkeit beim Sinussatz, weil hier a < b gilt.
+- Lösungsweg: Beide Lösungen sind positiv (10,42 cm und 2,69 cm). Es gibt also zwei verschiedene Dreiecke.<br>Allgemein gilt: Ist die Diskriminante negativ, gibt es kein Dreieck; ist sie null, genau eines. Ist sie positiv, zählen nur die positiven Lösungen. Weil q = b² − a² ist, sind bei a < b beide Lösungen positiv (zwei Dreiecke, wie hier); bei a ≥ b ist q ≤ 0, eine Lösung ist nicht positiv, und es gibt nur ein Dreieck. Das passt zur Mehrdeutigkeit beim Sinussatz.
 - Hilfe 1: Eine Seitenlänge muss positiv sein. Sind beide Lösungen positiv?
 - Hilfe 2: Am Sinussatz hast du gesehen: Bei SsW kann es zwei Dreiecke geben, wenn die Seite gegenüber dem gegebenen Winkel die kürzere ist.
 

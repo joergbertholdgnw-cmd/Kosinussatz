@@ -132,11 +132,34 @@
   }
 
   // Eingaben lesbar machen: Bei Auswahlfragen wird die Nummer der Antwort gespeichert
+  // Falsche Zahleneingaben bekommen den vermutlichen Fehler als Stichwort (wird aus der Eingabe neu bestimmt)
   function eingabeText(aufgabe, t, x) {
-    const teil = AUFGABEN.find((a) => a.id === Number(aufgabe))?.teile.find((y) => y.id === t.id);
+    const a = AUFGABEN.find((y) => y.id === Number(aufgabe)), teil = a?.teile.find((y) => y.id === t.id);
+    if (teil && teil.typ !== "auswahl") {
+      const d = diagnose(x, teil, a);
+      return esc(x) + (d ? ` <span class="diag">(${esc(d.kurz)})</span>` : "");
+    }
     if (teil?.typ !== "auswahl") return esc(x);
     const text = teil.optionen[Number(x)] || "?";
     return `<span title="${esc(text)}">${Number(x) === teil.richtig ? "richtige" : "falsche"} Antwort</span>`;
+  }
+
+  // Häufigste erkannte Fehlerarten einer Person über alle Durchgänge
+  function fehlerUebersicht(p) {
+    const zaehler = {};
+    for (const e of p.eintraege) {
+      const a = AUFGABEN.find((y) => y.id === Number(e.aufgabe));
+      for (const t of e.teile || []) {
+        const teil = a?.teile.find((y) => y.id === t.id);
+        if (!teil || teil.typ === "auswahl") continue;
+        for (const x of t.eingaben || []) {
+          const d = diagnose(x, teil, a);
+          if (d && d.code !== "anderer") zaehler[d.kurz] = (zaehler[d.kurz] || 0) + 1;
+        }
+      }
+    }
+    const liste = Object.entries(zaehler).sort((x, y) => y[1] - x[1]);
+    return liste.length ? `<p><b>Erkannte typische Fehler:</b> ${liste.map(([k, n]) => `${esc(k)} (${n}×)`).join(", ")}</p>` : "";
   }
 
   function zeigePerson(p) {
@@ -149,6 +172,7 @@
            <p class="klein">Nur dieses Gerät kann unter dem Namen Ergebnisse eintragen. Muss die Person das Gerät wechseln (neues Gerät, gelöschte Browserdaten, privates Fenster), hier die Bindung lösen. Die nächste Anmeldung verbindet den Namen mit dem neuen Gerät; alle Ergebnisse bleiben erhalten.</p>
            <div class="knopfreihe"><button class="knopf leise" id="freigeben">Gerätebindung lösen</button></div>`
         : "<p>Nicht an ein Gerät gebunden. Die nächste Anmeldung mit diesem Namen verbindet ihn mit dem Gerät.</p>"}
+      ${fehlerUebersicht(p)}
       ${p.wiederholen.size ? `<p><b>Empfohlene Wiederholung:</b> ${[...p.wiederholen].map((s) => esc(WIEDERHOLUNG[s]?.name || s)).join(", ")}</p>` : ""}</section>`;
     for (const e of eintraege) {
       const prozent = Math.round((100 * e.punkte) / e.max);
