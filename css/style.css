@@ -161,3 +161,21 @@ td.lw { font-size: .8rem; }.skizze-svg .flaeche-hell { fill-opacity: .7; }
 /* Nur für Screenreader */
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .diag { color: var(--mittel); font-size: .85em; }
+
+/* Paket E: Profi-Modus, Schätzfrage, Schieberegler, Begründung */
+.profi-angebot, .schaetzen, .entdecken { border: 1px dashed var(--akzent); border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: var(--akzent-hell); }
+.profi-angebot p, .schaetzen p { margin: 0 0 8px; }
+.schaetzen [role=radiogroup] { display: grid; gap: 6px; margin-bottom: 8px; }
+.schaetzen .rueck:empty { display: none; }
+.entdecken h3 { margin: 0 0 6px; font-size: 1rem; }
+.entdecken input[type=range] { max-width: 100%; accent-color: var(--akzent); padding: 0; border: 0; background: none; }
+.entdecken #gelenkBild svg { max-width: 360px; width: 100%; height: auto; display: block; margin: 6px auto; }
+.balken-vergleich { display: grid; gap: 6px; margin: 6px 0; font-size: .9rem; }
+.balken-vergleich > div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; }
+.balken-vergleich .balken span { transition: width .15s; }
+textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--rand); border-radius: 10px; background: var(--bg); color: var(--text); width: 100%; resize: vertical; }
+.eingabe.begruendung { display: block; }
+.eingabe.begruendung .knopfreihe { margin-top: 8px; }
+.eigene-antwort { background: var(--flaeche); border-radius: 6px; padding: 8px 12px; margin-top: 8px; white-space: pre-wrap; }
+.kriterien { margin: 4px 0 10px; padding-left: 22px; }
+.begruendung-text { font-style: italic; }

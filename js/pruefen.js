@@ -50,7 +50,7 @@
   // Sucht den vermutlichen Fehler hinter einer falschen Eingabe. Liefert { code, kurz, text } oder null.
   function diagnose(eingabe, teil, aufgabe) {
     const zahlen = zahlenAusEingabe(eingabe);
-    if (!zahlen.length || teil.typ === "auswahl" || istRichtig(eingabe, teil.wert)) return null;
+    if (!zahlen.length || teil.typ === "auswahl" || teil.typ === "begruendung" || istRichtig(eingabe, teil.wert)) return null;
     const trifft = (w) => Number.isFinite(w) && Math.abs(w - teil.wert) > Math.abs(teil.wert) * TOLERANZ && istRichtig(eingabe, w);
     const art = (code, extra) => Object.assign({ code }, FEHLERARTEN[code], extra);
     for (const f of teil.fehler || []) if (trifft(f.wert)) return f.code === "spezial" ? { code: "spezial", kurz: f.kurz, text: f.text } : art(f.code);
@@ -58,7 +58,7 @@
     if (e.endsWith("²") && teil.wert > 0 && trifft(Math.sqrt(teil.wert))) return art("wurzelZuViel");
     if (LAENGEN.includes(e) && teil.wert > 1.5 && trifft(teil.wert ** 2)) return art("wurzelFehlt");
     for (const t of (aufgabe && aufgabe.teile) || []) {
-      if (t === teil || t.typ === "auswahl" || !trifft(t.wert)) continue;
+      if (t === teil || t.typ === "auswahl" || t.typ === "begruendung" || !trifft(t.wert)) continue;
       return art("anderer", { kurz: `Wert aus ${t.id})`, text: `Das ist das Ergebnis von Teilaufgabe ${t.id}). Hier ist etwas anderes gefragt. Prüfe, welche Größe gesucht ist.` });
     }
     if (Math.abs(teil.wert) > 0.001 && trifft(-teil.wert)) return art("vorzeichen");

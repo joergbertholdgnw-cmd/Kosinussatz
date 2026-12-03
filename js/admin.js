@@ -133,8 +133,13 @@
 
   // Eingaben lesbar machen: Bei Auswahlfragen wird die Nummer der Antwort gespeichert
   // Falsche Zahleneingaben bekommen den vermutlichen Fehler als Stichwort (wird aus der Eingabe neu bestimmt)
-  function eingabeText(aufgabe, t, x) {
-    const a = AUFGABEN.find((y) => y.id === Number(aufgabe)), teil = a?.teile.find((y) => y.id === t.id);
+  // Aufgabe im Zahlensatz des jeweiligen Durchgangs (Parallelaufgaben haben andere Sollwerte)
+  const aufgabeZu = (e) => (Number(e.aufgabe) >= 1 && Number(e.aufgabe) <= ANZAHL ? aufgabeFuer(Number(e.aufgabe), e.durchgang) : null);
+
+  function eingabeText(e, t, x) {
+    const a = aufgabeZu(e), teil = a?.teile.find((y) => y.id === t.id);
+    if (x === "Profi") return '<span class="klein">im Profi-Modus übersprungen</span>';
+    if (teil?.typ === "begruendung") return `<span class="begruendung-text" title="Freie Antwort, selbst eingeschätzt (gekürzt gespeichert)">„${esc(x)}…“</span>`;
     if (teil && teil.typ !== "auswahl") {
       const d = diagnose(x, teil, a);
       return esc(x) + (d ? ` <span class="diag">(${esc(d.kurz)})</span>` : "");
@@ -148,10 +153,10 @@
   function fehlerUebersicht(p) {
     const zaehler = {};
     for (const e of p.eintraege) {
-      const a = AUFGABEN.find((y) => y.id === Number(e.aufgabe));
+      const a = aufgabeZu(e);
       for (const t of e.teile || []) {
         const teil = a?.teile.find((y) => y.id === t.id);
-        if (!teil || teil.typ === "auswahl") continue;
+        if (!teil || teil.typ === "auswahl" || teil.typ === "begruendung") continue;
         for (const x of t.eingaben || []) {
           const d = diagnose(x, teil, a);
           if (d && d.code !== "anderer") zaehler[d.kurz] = (zaehler[d.kurz] || 0) + 1;
@@ -177,12 +182,12 @@
     for (const e of eintraege) {
       const prozent = Math.round((100 * e.punkte) / e.max);
       const lw = lwVon(e);
-      html += `<section class="karte ${lw ? "nicht-geloest" : ""}"><h3>${e.aufgabe}. ${esc(e.titel)} <span class="sterne">${"★".repeat(e.niveau)}</span> · ${lw ? '<span class="lw-marke">✗ nicht gelöst (Lösungsweg angesehen)</span> · ' : ""}${e.punkte}/${e.max} Punkte (${prozent} %)${e.durchgang > 1 ? ` · ${e.durchgang}. Durchgang` : ""}</h3>
+      html += `<section class="karte ${lw ? "nicht-geloest" : ""}"><h3>${e.aufgabe}. ${esc(e.titel)} <span class="sterne">${"★".repeat(e.niveau)}</span> · ${lw ? '<span class="lw-marke">✗ nicht gelöst (Lösungsweg angesehen)</span> · ' : ""}${e.punkte}/${e.max} Punkte (${prozent} %)${e.durchgang > 1 ? ` · ${e.durchgang}. Durchgang (Zahlensatz ${aufgabeZu(e)?.zahlensatz || "?"})` : ""}</h3>
         <p class="klein">${new Date(e.zeit).toLocaleString("de-DE")}</p>
         <div class="tabelle-huelle"><table><thead><tr><th>Teil</th><th>Thema</th><th>Ergebnis</th><th>Versuche</th><th>Hilfen</th><th>Lösungsweg</th><th>Eingaben</th></tr></thead><tbody>` +
         (e.teile || []).map((t) => {
           const ergebnis = t.lw ? ["schlecht", "nicht gelöst"] : t.richtig ? ["gut", "richtig"] : ["schlecht", "falsch"];
-          return `<tr><td>${esc(t.id)})</td><td>${esc(WIEDERHOLUNG[t.satz]?.name || t.satz)}</td><td class="zelle ${ergebnis[0]}">${ergebnis[1]}</td><td>${t.versuche}</td><td>${t.hilfen}</td><td>${t.lw ? "👁 angesehen" : ""}</td><td>${(t.eingaben || []).map((x) => eingabeText(e.aufgabe, t, x)).join(" → ")}</td></tr>`;
+          return `<tr><td>${esc(t.id)})</td><td>${esc(WIEDERHOLUNG[t.satz]?.name || t.satz)}</td><td class="zelle ${ergebnis[0]}">${ergebnis[1]}</td><td>${t.versuche}</td><td>${t.hilfen}</td><td>${t.lw ? "👁 angesehen" : ""}</td><td>${(t.eingaben || []).map((x) => eingabeText(e, t, x)).join(" → ")}</td></tr>`;
         }).join("") +
         `</tbody></table></div></section>`;
     }

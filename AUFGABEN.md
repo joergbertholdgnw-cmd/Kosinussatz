@@ -1,6 +1,7 @@
 # Kosinussatz mit Sternen – Aufgaben mit Lösungen
 
 Erzeugt mit `node tools/durchsicht.js`. Die Reihenfolge der Antwortmöglichkeiten wird in der App gemischt.
+Jede Aufgabe hat mehrere Zahlensätze (Parallelaufgaben): Im 1. Durchgang rechnen alle Zahlensatz A, beim Neu-Rechnen kommt B, dann C. Ausführlich steht hier Zahlensatz A, für B und C folgen die Lösungen.
 
 ### 1. Die dritte Seite ★
 
@@ -30,9 +31,15 @@ Im Dreieck ABC sind b = 5 cm, c = 7 cm und der Winkel α = 60° gegeben. Der Win
 - Hilfe 1: Der Kosinussatz liefert a², nicht a.
 - Hilfe 2: Ziehe die Wurzel aus deinem Ergebnis von Teilaufgabe b.
 
+*Zahlensatz B:* Im Dreieck ABC sind b = 4 cm, c = 9 cm und der Winkel α = 60° gegeben. Der Winkel α liegt zwischen den beiden Seiten b und c, er wird von ihnen eingeschlossen.<br>Lösungen: a) die Seite a, denn sie liegt dem Winkel α gegenüber · b) 61 cm² · c) 7,81 cm
+
+*Zahlensatz C:* Im Dreieck ABC sind b = 6 cm, c = 8 cm und der Winkel α = 60° gegeben. Der Winkel α liegt zwischen den beiden Seiten b und c, er wird von ihnen eingeschlossen.<br>Lösungen: a) die Seite a, denn sie liegt dem Winkel α gegenüber · b) 52 cm² · c) 7,21 cm
+
 ### 2. Welche Formel passt? ★
 
 Im Dreieck ABC sind a = 4 cm, b = 6 cm und der eingeschlossene Winkel γ = 40° bekannt. Gesucht ist die Seite c.
+
+*Schätzfrage vorab (ohne Wertung):* Schätze zuerst, ohne zu rechnen: Ist c länger oder kürzer als √(a² + b²) ≈ 7,2 cm? → kürzer, denn der Winkel ist mit 40° spitz
 
 **a) ★** Welche Gleichung beschreibt die gesuchte Seite c richtig?
 
@@ -50,7 +57,7 @@ Im Dreieck ABC sind a = 4 cm, b = 6 cm und der eingeschlossene Winkel γ = 40° 
 - Lösung: **15,23 cm²** (Kosinussatz: dritte Seite (SWS))
 - Lösungsweg: c² = 4² + 6² − 2 · 4 · 6 · cos 40°<br>= 52 − 48 · 0,7660<br>≈ 52 − 36,77 ≈ 15,23 (cm²)
 - Hilfe 1: Setze ein: c² = 4² + 6² − 2 · 4 · 6 · cos 40°.
-- Hilfe 2: Achte im Taschenrechner auf die Reihenfolge: Erst 2 · 4 · 6 · cos 40° berechnen, dann von 16 + 36 abziehen. Modus DEG!
+- Hilfe 2: Achte im Taschenrechner auf die Reihenfolge: Erst 2 · 4 · 6 · cos 40° berechnen, dann von 4² + 6² abziehen. Modus DEG!
 
 **c) ★** Berechne die Seite c.
 
@@ -62,23 +69,29 @@ Im Dreieck ABC sind a = 4 cm, b = 6 cm und der eingeschlossene Winkel γ = 40° 
 **d) ★★** Der Winkel wird verdoppelt: γ = 80°. Berechne c für diesen Fall.
 
 - Lösung: **6,61 cm** (Kosinussatz: dritte Seite (SWS))
-- Lösungsweg: c² = 16 + 36 − 48 · cos 80° ≈ 52 − 8,34 ≈ 43,66<br>c ≈ 6,61 cm
-- Hilfe 1: Rechne genauso wie in b und c, nur mit cos 80°.
+- Lösungsweg: c² = 52 − 48 · cos 80° ≈ 52 − 8,34 ≈ 43,66<br>c ≈ 6,61 cm
+- Hilfe 1: Rechne genauso wie in b und c, nur mit dem neuen Winkel.
 - Hilfe 2: c² = 4² + 6² − 2 · 4 · 6 · cos 80°, danach die Wurzel ziehen.
 
 **e) ★★** Vergleiche die Ergebnisse aus c und d. Wähle die zutreffende Aussage.
 
 - **[richtig]** c wird länger, aber nicht doppelt so lang
-- c wird genau doppelt so lang wie bei 40°
-- c wird mehr als doppelt so lang wie bei 40°
+- c wird genau doppelt so lang wie vorher
+- c wird mehr als doppelt so lang wie vorher
 - Thema: Aufbau des Kosinussatzes
 - Lösungsweg: Bei 40° ist c ≈ 3,90 cm, das Doppelte wären 7,81 cm. Bei 80° ist c ≈ 6,61 cm.<br>c wird also länger, aber nicht doppelt so lang: Seite und Winkel sind nicht proportional.
 - Hilfe 1: Verdopple dein Ergebnis aus c und vergleiche mit d.
 - Hilfe 2: Im Kosinussatz steht cos γ, nicht γ selbst. Der Kosinus wächst nicht gleichmäßig mit dem Winkel.
 
+*Zahlensatz B:* Im Dreieck ABC sind a = 5 cm, b = 7 cm und der eingeschlossene Winkel γ = 35° bekannt. Gesucht ist die Seite c.<br>Lösungen: a) c² = a² + b² − 2ab · cos γ · b) 16,66 cm² · c) 4,08 cm · d) 7,08 cm · e) c wird länger, aber nicht doppelt so lang
+
+*Zahlensatz C:* Im Dreieck ABC sind a = 3 cm, b = 8 cm und der eingeschlossene Winkel γ = 50° bekannt. Gesucht ist die Seite c.<br>Lösungen: a) c² = a² + b² − 2ab · cos γ · b) 42,15 cm² · c) 6,49 cm · d) 9,02 cm · e) c wird länger, aber nicht doppelt so lang
+
 ### 3. Der Winkel öffnet sich ★
 
 Zwei Stäbe mit den Längen a = 3 cm und b = 5 cm sind im Punkt C mit einem Gelenk verbunden. Öffnet man das Gelenk weiter, wird der Winkel γ größer. Wie verändert sich der Abstand c der beiden Stabenden?
+
+*Zum Ausprobieren:* Schieberegler für den Winkel γ mit mitwachsender Skizze (ohne Zahlenwerte).
 
 **a) ★** Berechne c für γ = 60°.
 
@@ -104,7 +117,7 @@ Zwei Stäbe mit den Längen a = 3 cm und b = 5 cm sind im Punkt C mit einem Gele
 **d) ★** Berechne c für γ = 120°.
 
 - Lösung: **7 cm** (Kosinus stumpfer Winkel)
-- Lösungsweg: c² = 9 + 25 − 2 · 3 · 5 · (−0,5) = 34 + 15 = 49<br>c = √49 = 7 cm
+- Lösungsweg: c² = 9 + 25 − 2 · 3 · 5 · (−0,5) = 34 + 15 = 49<br>c = √49 ≈ 7,00 cm
 - Hilfe 1: Setze cos 120° in den Kosinussatz ein. Achte auf das Vorzeichen!
 - Hilfe 2: Minus mal minus ergibt plus: Der Term 2ab · cos γ wird hier addiert.
 
@@ -117,6 +130,17 @@ Zwei Stäbe mit den Längen a = 3 cm und b = 5 cm sind im Punkt C mit einem Gele
 - Lösungsweg: γ = 60°: cos γ > 0, es wird etwas abgezogen, c ist kleiner als beim rechten Winkel.<br>γ = 90°: cos γ = 0, es bleibt der Satz des Pythagoras.<br>γ = 120°: cos γ < 0, „minus mal minus“ – es wird addiert, c wird größer.
 - Hilfe 1: Vergleiche deine Rechnungen in a, b und d: Was passiert jeweils mit dem Term 2ab · cos γ?
 - Hilfe 2: Bei 60° wird etwas abgezogen, bei 90° nichts. Und bei 120°?
+
+**f) ★★** Erkläre in zwei bis drei Sätzen: Warum wird der Kosinussatz für γ = 90° zum Satz des Pythagoras? Und warum ist c bei einem stumpfen Winkel γ länger als √(a² + b²)?
+
+- Freie Antwort, Selbsteinschätzung anhand der Kriterien: cos 90° = 0, deshalb fällt der Term 2ab · cos γ weg. / Übrig bleibt c² = a² + b², der Satz des Pythagoras. / Für stumpfe Winkel ist cos γ negativ. / Minus mal minus: Es wird etwas addiert, also ist c² größer als a² + b².
+- Musterlösung: Für γ = 90° ist cos γ = 0. Der Term 2ab · cos γ fällt weg, und es bleibt c² = a² + b²: der Satz des Pythagoras. Er ist also ein Sonderfall des Kosinussatzes.<br>Für stumpfe Winkel ist cos γ negativ. Dann wird von a² + b² eine negative Zahl abgezogen, es wird also etwas addiert. Deshalb ist c² größer als a² + b² und c länger als √(a² + b²).
+- Hilfe 1: Setze cos 90° = 0 in den Kosinussatz ein. Was bleibt übrig?
+- Hilfe 2: Welches Vorzeichen hat cos γ für Winkel zwischen 90° und 180°? Was passiert, wenn man eine negative Zahl abzieht?
+
+*Zahlensatz B:* Zwei Stäbe mit den Längen a = 5 cm und b = 8 cm sind im Punkt C mit einem Gelenk verbunden. Öffnet man das Gelenk weiter, wird der Winkel γ größer. Wie verändert sich der Abstand c der beiden Stabenden?<br>Lösungen: a) 7 cm · b) 9,43 cm · c) -0,5 · d) 11,36 cm · e) cos γ ist für stumpfe Winkel negativ, deshalb wird insgesamt etwas addiert. · f) Begründung
+
+*Zahlensatz C:* Zwei Stäbe mit den Längen a = 4 cm und b = 6 cm sind im Punkt C mit einem Gelenk verbunden. Öffnet man das Gelenk weiter, wird der Winkel γ größer. Wie verändert sich der Abstand c der beiden Stabenden?<br>Lösungen: a) 5,29 cm · b) 7,21 cm · c) -0,5 · d) 8,72 cm · e) cos γ ist für stumpfe Winkel negativ, deshalb wird insgesamt etwas addiert. · f) Begründung
 
 ### 4. Winkel aus drei Seiten ★
 
@@ -144,7 +168,7 @@ Von einem Dreieck kennt man nur die drei Seiten: a = 5 cm, b = 6 cm und c = 7 cm
 - Lösung: **78,46 °** (Kosinussatz: Winkel (SSS))
 - Lösungsweg: γ = cos⁻¹(0,2) ≈ 78,46°
 - Hilfe 1: Du kennst cos γ und suchst γ. Welche Taste macht den Kosinus „rückgängig“?
-- Hilfe 2: γ = cos⁻¹(0,2), Taschenrechner im Modus DEG.
+- Hilfe 2: γ = cos⁻¹(Ergebnis aus b), Taschenrechner im Modus DEG.
 
 **d) ★★** Berechne den Winkel α auf dieselbe Weise.
 
@@ -160,9 +184,15 @@ Von einem Dreieck kennt man nur die drei Seiten: a = 5 cm, b = 6 cm und c = 7 cm
 - Hilfe 1: Für den letzten Winkel brauchst du keinen Kosinussatz mehr.
 - Hilfe 2: Die Innenwinkel eines Dreiecks ergeben zusammen 180°.
 
+*Zahlensatz B:* Von einem Dreieck kennt man nur die drei Seiten: a = 5 cm, b = 7 cm und c = 8 cm. Mit dem nach cos γ umgestellten Kosinussatz kannst du jetzt die Winkel berechnen.<br>Lösungen: a) cos γ = (a² + b² − c²) / (2ab) · b) 0,14 · c) 81,79 ° · d) 38,21 ° · e) 60 °
+
+*Zahlensatz C:* Von einem Dreieck kennt man nur die drei Seiten: a = 6 cm, b = 7 cm und c = 8 cm. Mit dem nach cos γ umgestellten Kosinussatz kannst du jetzt die Winkel berechnen.<br>Lösungen: a) cos γ = (a² + b² − c²) / (2ab) · b) 0,25 · c) 75,52 ° · d) 46,57 ° · e) 57,91 °
+
 ### 5. Der Teich im Park ★
 
 Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach B messen. Deshalb misst man von einem Punkt P am Ufer aus: PA = 120 m, PB = 150 m, und der Winkel ∠APB beträgt 65°.
+
+*Schätzfrage vorab (ohne Wertung):* Schätze zuerst, ohne zu rechnen: Ist AB länger oder kürzer als √(PA² + PB²) ≈ 192,1 m? → kürzer, denn der Winkel ist mit 65° spitz
 
 **a) ★** Welcher Fall liegt im Dreieck APB vor?
 
@@ -178,7 +208,7 @@ Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach 
 **b) ★** Berechne die Länge des Teiches AB.
 
 - Lösung: **147,26 m** (Kosinussatz: dritte Seite (SWS))
-- Lösungsweg: AB² = 120² + 150² − 2 · 120 · 150 · cos 65°<br>= 14 400 + 22 500 − 36 000 · 0,4226<br>≈ 21 686<br>AB ≈ 147,26 m
+- Lösungsweg: AB² = 120² + 150² − 2 · 120 · 150 · cos 65°<br>= 14 400 + 22 500 − 36 000 · 0,4226<br>≈ 21 686<br>AB ≈ 147,26 m
 - Hilfe 1: Die gesuchte Strecke AB liegt dem Winkel bei P gegenüber.
 - Hilfe 2: AB² = PA² + PB² − 2 · PA · PB · cos 65°
 
@@ -188,6 +218,10 @@ Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach 
 - Lösungsweg: cos A = (120² + 147,26² − 150²) / (2 · 120 · 147,26) ≈ 0,3844<br>Winkel bei A ≈ 67,39°
 - Hilfe 1: Jetzt kennst du alle drei Seiten. Welche Seite liegt dem Winkel bei A gegenüber?
 - Hilfe 2: cos A = (PA² + AB² − PB²) / (2 · PA · AB)
+
+*Zahlensatz B:* Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach B messen. Deshalb misst man von einem Punkt P am Ufer aus: PA = 90 m, PB = 140 m, und der Winkel ∠APB beträgt 72°.<br>Lösungen: a) SWS: zwei Seiten und der eingeschlossene Winkel · b) 141,11 m · c) 70,66 °
+
+*Zahlensatz C:* Die Länge eines Teiches soll bestimmt werden. Man kann nicht direkt von A nach B messen. Deshalb misst man von einem Punkt P am Ufer aus: PA = 110 m, PB = 160 m, und der Winkel ∠APB beträgt 58°.<br>Lösungen: a) SWS: zwei Seiten und der eingeschlossene Winkel · b) 138,01 m · c) 79,47 °
 
 ### 6. Ein Dreieck komplett berechnen ★★
 
@@ -213,7 +247,7 @@ Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehl
 **c) ★★** Berechne den Winkel α.
 
 - Lösung: **86,52 °** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos α = (b² + 5² − 7²) / (2 · b · 5) ≈ (27,16 + 25 − 49) / (10 · 5,2116) ≈ 0,0607<br>α ≈ 86,52° (knapp spitz)
+- Lösungsweg: cos α = (b² + 5² − 7²) / (2 · b · 5) ≈ (27,16 + 25 − 49) / (10 · 5,2116) ≈ 0,0607<br>α ≈ 86,52° (spitz)
 - Hilfe 1: cos α = (b² + c² − a²) / (2bc)
 - Hilfe 2: Rechne mit dem ungerundeten Wert von b aus Teilaufgabe a.
 
@@ -234,6 +268,10 @@ Gegeben ist ein Dreieck mit a = 7 cm, c = 5 cm und β = 48°. Berechne alle fehl
 - Hilfe 1: Vergleiche Jonas' Eingabe genau mit dem Kosinussatz b² = a² + c² − 2ac · cos β.
 - Hilfe 2: Im Kosinussatz ist 2ac · cos β ein Produkt, das als Ganzes abgezogen wird.
 
+*Zahlensatz B:* Gegeben ist ein Dreieck mit a = 8 cm, c = 6 cm und β = 52°. Berechne alle fehlenden Stücke nach dem Lösungsschema: dritte Seite, zweiter Winkel, dritter Winkel.<br>Lösungen: a) 6,4 cm · b) α mit dem Kosinussatz: α liegt der längsten Seite gegenüber und könnte stumpf sein · c) 80,33 ° · d) 47,67 ° · e) Er hat die Klammer falsch gesetzt: Nur 2 · 8 · 6 · cos 52° wird abgezogen.
+
+*Zahlensatz C:* Gegeben ist ein Dreieck mit a = 9 cm, c = 5 cm und β = 40°. Berechne alle fehlenden Stücke nach dem Lösungsschema: dritte Seite, zweiter Winkel, dritter Winkel.<br>Lösungen: a) 6,09 cm · b) α mit dem Kosinussatz: α liegt der längsten Seite gegenüber und könnte stumpf sein · c) 108,13 ° · d) 31,87 ° · e) Er hat die Klammer falsch gesetzt: Nur 2 · 9 · 5 · cos 40° wird abgezogen.
+
 ### 7. Der stumpfe Winkel versteckt sich ★★
 
 Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei Winkel.
@@ -244,14 +282,14 @@ Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei W
 - mit α, denn α liegt der kürzesten Seite gegenüber und ist leicht zu rechnen
 - egal, denn der Sinussatz liefert danach jeden Winkel eindeutig
 - Thema: Welcher Satz passt?
-- Lösungsweg: Die längste Seite ist b = 9 cm. Ihr gegenüber liegt der größte Winkel β. Nur er kann stumpf sein, deshalb beginnt man mit ihm.
+- Lösungsweg: Die längste Seite ist b = 9 cm. Ihr gegenüber liegt der größte Winkel β. Nur er kann stumpf sein, deshalb beginnt man mit ihm. Danach sind α und γ sicher spitz, und der Sinussatz ist ungefährlich.
 - Hilfe 1: Welcher Winkel könnte stumpf sein?
 - Hilfe 2: Der größte Winkel liegt der längsten Seite gegenüber. Bestimmt man ihn zuerst, sind die beiden anderen sicher spitz.
 
 **b) ★★** Berechne cos β. Runde auf vier Nachkommastellen.
 
 - Lösung: **-0,29 ** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos β = (16 + 49 − 81) / (2 · 4 · 7) = −16 / 56 ≈ −0,2857<br>Der Wert ist negativ: β ist stumpf.
+- Lösungsweg: cos β = (16 + 49 − 81) / (2 · 4 · 7) = -16 / 56 ≈ −0,2857<br>Der Wert ist negativ: β ist stumpf.
 - Hilfe 1: β wird von a und c eingeschlossen.
 - Hilfe 2: cos β = (a² + c² − b²) / (2ac)
 
@@ -286,6 +324,10 @@ Ein Dreieck hat die Seiten a = 4 cm, b = 9 cm und c = 7 cm. Berechne alle drei W
 - Hilfe 1: Den letzten Winkel bekommst du ohne Kosinussatz.
 - Hilfe 2: γ = 180° − α − β
 
+*Zahlensatz B:* Ein Dreieck hat die Seiten a = 5 cm, b = 10 cm und c = 7 cm. Berechne alle drei Winkel.<br>Lösungen: a) mit β, denn β liegt der längsten Seite gegenüber und kann stumpf sein · b) -0,37 · c) 111,8 ° · d) Vorzeichenfehler: Aus 100 = 74 − 70 · cos β folgt 26 = −70 · cos β, also cos β < 0. · e) 27,66 ° · f) 40,54 °
+
+*Zahlensatz C:* Ein Dreieck hat die Seiten a = 6 cm, b = 11 cm und c = 8 cm. Berechne alle drei Winkel.<br>Lösungen: a) mit β, denn β liegt der längsten Seite gegenüber und kann stumpf sein · b) -0,22 · c) 102,64 ° · d) Vorzeichenfehler: Aus 121 = 100 − 96 · cos β folgt 21 = −96 · cos β, also cos β < 0. · e) 32,16 ° · f) 45,21 °
+
 ### 8. Zwei Schiffe verlassen den Hafen ★★
 
 Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kurse schließen einen Winkel von 72° ein. Die Fähre fährt mit 24 km/h, das Segelboot mit 18 km/h.
@@ -307,16 +349,20 @@ Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kur
 **c) ★★** Berechne die Entfernung der beiden Schiffe nach 1,5 Stunden.
 
 - Lösung: **37,74 km** (Kosinussatz: dritte Seite (SWS))
-- Lösungsweg: d² = 27² + 36² − 2 · 27 · 36 · cos 72°<br>= 2025 − 1944 · 0,3090 ≈ 1 424,27<br>d ≈ 37,74 km
+- Lösungsweg: d² = 27² + 36² − 2 · 27 · 36 · cos 72°<br>= 2 025 − 1 944 · 0,3090 ≈ 1 424,27<br>d ≈ 37,74 km
 - Hilfe 1: Zeichne das Dreieck aus Hafen und den beiden Schiffen. Welcher Fall liegt vor?
 - Hilfe 2: Der Winkel von 72° liegt zwischen den beiden Strecken aus a und b. Die Entfernung liegt ihm gegenüber.
 
 **d) ★★** Berechne die Entfernung nach 3 Stunden. Überlege zuerst, ob du überhaupt neu rechnen musst.
 
 - Lösung: **75,48 km** (Kosinussatz: dritte Seite (SWS))
-- Lösungsweg: Nach 3 h: 54 km und 72 km, Winkel weiterhin 72°. Das Dreieck ist mit dem Faktor 2 vergrößert, also auch die Entfernung:<br>d ≈ 2 · 37,74 ≈ 75,48 km<br>(Probe mit dem Kosinussatz: d² = 54² + 72² − 2 · 54 · 72 · cos 72° liefert denselben Wert.)
+- Lösungsweg: Nach 3 h: 72 km und 54 km, Winkel weiterhin 72°. Das Dreieck ist mit dem Faktor 2 vergrößert, also auch die Entfernung:<br>d ≈ 2 · 37,74 ≈ 75,48 km<br>(Probe mit dem Kosinussatz: d² = 54² + 72² − 2 · 54 · 72 · cos 72° liefert denselben Wert.)
 - Hilfe 1: Nach doppelter Zeit sind beide Strecken doppelt so lang, der Winkel bleibt gleich.
 - Hilfe 2: Das neue Dreieck ist eine Vergrößerung des alten mit dem Faktor 2.
+
+*Zahlensatz B:* Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kurse schließen einen Winkel von 64° ein. Die Fähre fährt mit 30 km/h, das Segelboot mit 20 km/h.<br>Lösungen: a) 60 km · b) 40 km · c) 55,64 km · d) 111,28 km
+
+*Zahlensatz C:* Zwei Schiffe verlassen gleichzeitig denselben Hafen H auf geradem Kurs. Ihre Kurse schließen einen Winkel von 80° ein. Die Fähre fährt mit 22 km/h, das Segelboot mit 16 km/h.<br>Lösungen: a) 33 km · b) 24 km · c) 37,28 km · d) 74,56 km
 
 ### 9. Spitz, recht, stumpf – oder gar kein Dreieck? ★★
 
@@ -349,18 +395,18 @@ Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es s
 **d) ★★★** Die Seiten 6 cm und 8 cm bleiben. Berechne, wie lang die dritte Seite höchstens sein darf, damit das Dreieck nicht stumpfwinklig ist.
 
 - Lösung: **10 cm** (Satz des Pythagoras)
-- Lösungsweg: Grenzfall γ = 90°: c² = 6² + 8² = 100, also c = 10 cm.<br>Ist die dritte Seite höchstens 10 cm lang, ist der Winkel ihr gegenüber nicht stumpf.<br>Achtung, es gibt auch eine untere Grenze: Ist die dritte Seite kürzer als √(8² − 6²) = √28 ≈ 5,29 cm, wird der Winkel gegenüber der 8-cm-Seite stumpf. Nicht stumpfwinklig ist das Dreieck also für √28 cm ≤ x ≤ 10 cm.
+- Lösungsweg: Grenzfall γ = 90°: c² = 6² + 8² = 100, also c = 10 cm.<br>Ist die dritte Seite höchstens 10 cm lang, ist der Winkel ihr gegenüber nicht stumpf.<br>Achtung, es gibt auch eine untere Grenze: Ist die dritte Seite kürzer als √(8² − 6²) = √28 ≈ 5,29 cm, wird der Winkel gegenüber der 8-cm-Seite stumpf. Nicht stumpfwinklig ist das Dreieck also für 5,29 cm ≤ x ≤ 10 cm.
 - Hilfe 1: Der Grenzfall zwischen spitz und stumpf ist der rechte Winkel.
 - Hilfe 2: Was wird aus dem Kosinussatz, wenn γ = 90° ist?
 
 **e) ★★** Lea will ein Dreieck mit den Seiten 8 cm, 3 cm und 4 cm berechnen. Berechne den Kosinus des Winkels gegenüber der 8-cm-Seite. Runde auf vier Nachkommastellen.
 
 - Lösung: **-1,63 ** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos = (9 + 16 − 64) / 24 = −39 / 24 = −1,625
+- Lösungsweg: cos = (9 + 16 − 64) / 24 = -39 / 24 ≈ −1,6250
 - Hilfe 1: Der Winkel gegenüber 8 cm wird von den Seiten 3 cm und 4 cm eingeschlossen.
 - Hilfe 2: cos = (3² + 4² − 8²) / (2 · 3 · 4). Erschrick nicht über das Ergebnis!
 
-**f) ★★** Der Taschenrechner meldet bei cos⁻¹(−1,625) einen Fehler. Wähle die zutreffende Erklärung.
+**f) ★★** Der Taschenrechner meldet bei cos⁻¹(−1,6250) einen Fehler. Wähle die zutreffende Erklärung.
 
 - **[richtig]** Es gibt kein solches Dreieck, denn 3 cm + 4 cm ist kürzer als 8 cm.
 - Der Winkel ist größer als 180°, das Dreieck ist also überstumpf.
@@ -370,9 +416,13 @@ Ein Dreieck hat die Seiten 6 cm, 8 cm und 11 cm. Du sollst herausfinden, ob es s
 - Hilfe 1: Der Kosinus liegt immer zwischen −1 und 1. Was bedeutet ein Wert außerhalb?
 - Hilfe 2: Versuche, das Dreieck mit Zirkel und Lineal zu zeichnen: Reichen 3 cm und 4 cm, um die Enden der 8-cm-Strecke zu verbinden?
 
+*Zahlensatz B:* Ein Dreieck hat die Seiten 5 cm, 12 cm und 14 cm. Du sollst herausfinden, ob es spitz-, recht- oder stumpfwinklig ist, und zwar zunächst ohne einen Winkel auszurechnen.<br>Lösungen: a) 27 cm² · b) stumpfwinklig, denn 14² ist größer als 5² + 12² · c) 103 ° · d) 13 cm · e) -1,53 · f) Es gibt kein solches Dreieck, denn 4 cm + 4 cm ist kürzer als 9 cm.
+
+*Zahlensatz C:* Ein Dreieck hat die Seiten 9 cm, 12 cm und 16 cm. Du sollst herausfinden, ob es spitz-, recht- oder stumpfwinklig ist, und zwar zunächst ohne einen Winkel auszurechnen.<br>Lösungen: a) 31 cm² · b) stumpfwinklig, denn 16² ist größer als 9² + 12² · c) 98,25 ° · d) 15 cm · e) -1,53 · f) Es gibt kein solches Dreieck, denn 3 cm + 6 cm ist kürzer als 10 cm.
+
 ### 10. Diagonalen im Parallelogramm ★★
 
-Ein Parallelogramm ABCD hat die Seiten AB = 8 cm und AD = 5 cm. Der Winkel bei A beträgt 55°. Gesucht sind die beiden Diagonalen f = BD und e = AC.
+Ein Parallelogramm ABCD hat die Seiten AB = 8 cm und AD = 5 cm. Der Winkel bei A beträgt 55°. Gesucht sind die beiden Diagonalen f = BD und e = AC. Zum Schluss leitest du den Kosinussatz selbst her.
 
 **a) ★** Bestimme den Innenwinkel des Parallelogramms bei B.
 
@@ -411,6 +461,41 @@ Ein Parallelogramm ABCD hat die Seiten AB = 8 cm und AD = 5 cm. Der Winkel bei A
 - Lösungsweg: f² = a² + b² − 2ab · cos α und e² = a² + b² − 2ab · cos(180° − α) = a² + b² + 2ab · cos α.<br>Beim Addieren heben sich die Kosinus-Terme auf: e² + f² = 2 · (a² + b²). Das gilt für jedes Parallelogramm (Parallelogrammgleichung).
 - Hilfe 1: Die beiden Winkel im Parallelogramm sind α und 180° − α. Wie hängen ihre Kosinuswerte zusammen?
 - Hilfe 2: Schreibe allgemein e² = a² + b² − 2ab · cos(180° − α) und f² = a² + b² − 2ab · cos α und addiere.
+
+**f) ★★** Jetzt leitest du den Kosinussatz selbst her. Fälle im Dreieck ABD das Lot von D auf die Seite AB, der Fußpunkt heißt F. Berechne AF.
+
+- Lösung: **2,87 cm** (Satz des Pythagoras)
+- Lösungsweg: AF = 5 · cos 55° ≈ 2,87 cm
+- Hilfe 1: Im rechtwinkligen Dreieck AFD ist AD die Hypotenuse und AF die Ankathete des Winkels 55°.
+- Hilfe 2: AF = AD · cos 55°
+
+**g) ★★** Berechne die Höhe h = DF.
+
+- Lösung: **4,1 cm** (Satz des Pythagoras)
+- Lösungsweg: h = 5 · sin 55° ≈ 4,10 cm
+- Hilfe 1: DF ist im Dreieck AFD die Gegenkathete des Winkels bei A.
+- Hilfe 2: h = AD · sin 55°
+
+**h) ★★★** Berechne f² mit dem Satz des Pythagoras im rechtwinkligen Dreieck FBD.
+
+- Lösung: **43,11 cm²** (Satz des Pythagoras)
+- Lösungsweg: FB = 8 − 2,87 ≈ 5,13 cm<br>f² = 4,10² + 5,13² ≈ 43,11 (cm²)<br>Das ist genau f² aus Teilaufgabe b!
+- Hilfe 1: Die Katheten sind h und FB = AB − AF.
+- Hilfe 2: f² = h² + (8 − AF)². Rechne mit ungerundeten Werten.
+
+**i) ★★★** Warum kommt immer dasselbe heraus wie beim Kosinussatz? Wähle die zutreffende allgemeine Rechnung (AB = a, AD = b, Winkel α bei A).
+
+- **[richtig]** f² = (b · sin α)² + (a − b · cos α)² = a² + b² · (sin²α + cos²α) − 2ab · cos α, und sin²α + cos²α = 1
+- f² = (b · sin α)² + (a − b · cos α)² = a² + b² · sin²α − b² · cos²α, und das ist immer a² + b²
+- f² = (b · cos α)² + (a − b · sin α)², weil zur Höhe im Dreieck immer der Kosinus gehört
+- Thema: Aufbau des Kosinussatzes
+- Lösungsweg: h = b · sin α, AF = b · cos α, FB = a − b · cos α.<br>f² = b² · sin²α + a² − 2ab · cos α + b² · cos²α = a² + b² · (sin²α + cos²α) − 2ab · cos α.<br>Am Einheitskreis gilt sin²α + cos²α = 1 (Pythagoras im Einheitskreis). Also f² = a² + b² − 2ab · cos α: Das ist der Kosinussatz.
+- Hilfe 1: Multipliziere (a − b · cos α)² mit der binomischen Formel aus.
+- Hilfe 2: Klammere b² aus b² · sin²α + b² · cos²α aus. Was ist sin²α + cos²α? Denk an den Einheitskreis.
+
+*Zahlensatz B:* Ein Parallelogramm ABCD hat die Seiten AB = 7 cm und AD = 4 cm. Der Winkel bei A beträgt 62°. Gesucht sind die beiden Diagonalen f = BD und e = AC. Zum Schluss leitest du den Kosinussatz selbst her.<br>Lösungen: a) 118 ° · b) 6,22 cm · c) 9,55 cm · d) 130 cm² · e) In jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Terme aufheben. · f) 1,88 cm · g) 3,53 cm · h) 38,71 cm² · i) f² = (b · sin α)² + (a − b · cos α)² = a² + b² · (sin²α + cos²α) − 2ab · cos α, und sin²α + cos²α = 1
+
+*Zahlensatz C:* Ein Parallelogramm ABCD hat die Seiten AB = 9 cm und AD = 6 cm. Der Winkel bei A beträgt 48°. Gesucht sind die beiden Diagonalen f = BD und e = AC. Zum Schluss leitest du den Kosinussatz selbst her.<br>Lösungen: a) 132 ° · b) 6,69 cm · c) 13,76 cm · d) 234 cm² · e) In jedem Parallelogramm, weil cos(180° − α) = −cos α ist und sich die Terme aufheben. · f) 4,01 cm · g) 4,46 cm · h) 44,73 cm² · i) f² = (b · sin α)² + (a − b · cos α)² = a² + b² · (sin²α + cos²α) − 2ab · cos α, und sin²α + cos²α = 1
 
 ### 11. Die Taschenrechner-Falle ★★★
 
@@ -454,21 +539,29 @@ Im Dreieck ABC sind b = 4 cm, c = 7 cm und α = 40° gegeben. Tom berechnet zuer
 - Hilfe 1: Die Taste sin⁻¹ liefert nur Winkel bis 90°. Welcher Winkel im Dreieck kann stumpf sein?
 - Hilfe 2: cos⁻¹ liefert Winkel zwischen 0° und 180° eindeutig.
 
+*Zahlensatz B:* Im Dreieck ABC sind b = 3 cm, c = 6 cm und α = 45° gegeben. Tom berechnet zuerst a mit dem Kosinussatz und danach den Winkel γ mit dem Sinussatz. Sein Ergebnis für γ passt aber nicht zum Dreieck.<br>Lösungen: a) 4,42 cm · b) 73,68 ° · c) 106,32 ° · d) 28,68 ° · e) Den Winkel gegenüber der längsten Seite immer mit dem Kosinussatz berechnen
+
+*Zahlensatz C:* Im Dreieck ABC sind b = 4 cm, c = 8 cm und α = 38° gegeben. Tom berechnet zuerst a mit dem Kosinussatz und danach den Winkel γ mit dem Sinussatz. Sein Ergebnis für γ passt aber nicht zum Dreieck.<br>Lösungen: a) 5,44 cm · b) 64,93 ° · c) 115,07 ° · d) 26,93 ° · e) Den Winkel gegenüber der längsten Seite immer mit dem Kosinussatz berechnen
+
 ### 12. Der Tunnel durch den Berg ★★★
 
 Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem Vermessungspunkt C aus, von dem man beide Tunneleingänge sieht, misst man CA = 850 m, CB = 1240 m und den Winkel ∠ACB = 58°.
 
+*Schätzfrage vorab (ohne Wertung):* Schätze zuerst, ohne zu rechnen: Ist der Tunnel AB länger oder kürzer als √(CA² + CB²) ≈ 1 503,4 m? → kürzer, denn der Winkel ist mit 58° spitz
+
+*Profi-Modus:* nur Teilaufgabe e) mit dem Text „Profi-Modus: Beide Trupps beginnen am selben Tag. Der Trupp in A schafft 6 m pro Tag, der Trupp in B wegen weicheren Gesteins 8 m pro Tag. Berechne direkt, wie weit vom Eingang A entfernt sich die Trupps treffen.“. Richtig gelöst zählt die ganze Aufgabe.
+
 **a) ★★** Berechne die Länge des Tunnels.
 
 - Lösung: **1.069,13 m** (Kosinussatz: dritte Seite (SWS))
-- Lösungsweg: AB² = 850² + 1240² − 2 · 850 · 1240 · cos 58°<br>= 2 260 100 − 2 108 000 · 0,5299 ≈ 1 143 030<br>AB ≈ 1 069,13 m
+- Lösungsweg: AB² = 850² + 1240² − 2 · 850 · 1240 · cos 58°<br>= 2 260 100 − 2 108 000 · 0,5299 ≈ 1 143 030<br>AB ≈ 1 069,13 m
 - Hilfe 1: Der Tunnel AB liegt dem gemessenen Winkel bei C gegenüber.
 - Hilfe 2: AB² = CA² + CB² − 2 · CA · CB · cos 58°
 
 **b) ★★★** Damit sich die beiden Bautrupps treffen, muss bei A in die richtige Richtung gebohrt werden. Berechne den Winkel ∠CAB zwischen der Richtung zum Vermessungspunkt C und der Tunnelrichtung.
 
 - Lösung: **79,61 °** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: Gegenüber von A liegt CB = 1240 m, die längste Seite.<br>cos(∠CAB) = (850² + 1 069,13² − 1240²) / (2 · 850 · 1 069,13) ≈ 0,1804<br>∠CAB ≈ 79,61°
+- Lösungsweg: Gegenüber von A liegt CB = 1240 m, die längste Seite.<br>cos(∠CAB) = (850² + 1 069,13² − 1240²) / (2 · 850 · 1 069,13) ≈ 0,1804<br>∠CAB ≈ 79,61°
 - Hilfe 1: Welche Seite liegt dem Winkel bei A gegenüber?
 - Hilfe 2: cos(∠CAB) = (CA² + AB² − CB²) / (2 · CA · AB). Prüfe zuerst: Kann der Winkel stumpf sein?
 
@@ -485,25 +578,31 @@ Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem V
 **d) ★★** Berechne den Winkel ∠CBA.
 
 - Lösung: **42,39 °** (Sinussatz)
-- Lösungsweg: Sinussatz: sin(∠CBA) = 850 · sin 58° / 1 069,13 ≈ 0,6742 ⇒ ∠CBA ≈ 42,39°<br>Kontrolle mit der Winkelsumme: 180° − 58° − 79,61° ≈ 42,39° ✔
+- Lösungsweg: Sinussatz: sin(∠CBA) = 850 · sin 58° / 1 069,13 ≈ 0,6742 ⇒ ∠CBA ≈ 42,39°<br>Kontrolle mit der Winkelsumme: 180° − 58° − 79,61° ≈ 42,39° ✔
 - Hilfe 1: Du kannst Alis Weg nehmen oder die Winkelsumme nutzen.
 - Hilfe 2: Kontrolliere: Beide Wege müssen dasselbe Ergebnis liefern.
 
 **e) ★★★** Beide Trupps beginnen am selben Tag. Der Trupp in A schafft 6 m pro Tag, der Trupp in B wegen weicheren Gesteins 8 m pro Tag. Berechne, wie weit vom Eingang A entfernt sich die Trupps treffen.
 
 - Lösung: **458,2 m** (Sachrechnen)
-- Lösungsweg: Zusammen 14 m pro Tag: 1 069,13 m : 14 m ≈ 76,37 Tage.<br>Trupp A: 6 m · 76,37 ≈ 458,20 m vom Eingang A entfernt.
+- Lösungsweg: Zusammen 14 m pro Tag: 1 069,13 m : 14 m ≈ 76,37 Tage.<br>Trupp A: 6 m · 76,37 ≈ 458,20 m vom Eingang A entfernt.
 - Hilfe 1: Zusammen schaffen die Trupps 14 m pro Tag. Wie viele Tage dauert es bis zum Treffen?
 - Hilfe 2: Der Trupp aus A bohrt 6 von je 14 Metern, also den Anteil 6/14 des Tunnels.
+
+*Zahlensatz B:* Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem Vermessungspunkt C aus, von dem man beide Tunneleingänge sieht, misst man CA = 720 m, CB = 1100 m und den Winkel ∠ACB = 63°.<br>Lösungen: a) 1.004,63 m · b) 77,31 ° · c) Ja: AB und 63° sind ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber. · d) 39,69 ° · e) 418,6 m
+
+*Zahlensatz C:* Durch einen Berg soll ein gerader Tunnel von A nach B gebaut werden. Von einem Vermessungspunkt C aus, von dem man beide Tunneleingänge sieht, misst man CA = 930 m, CB = 1310 m und den Winkel ∠ACB = 52°.<br>Lösungen: a) 1.039,65 m · b) 83,18 ° · c) Ja: AB und 52° sind ein vollständiges Paar, und ∠CBA liegt nicht der längsten Seite gegenüber. · d) 44,82 ° · e) 415,86 m
 
 ### 13. Das Grundstück ★★★
 
 Ein viereckiges Grundstück ABCD wurde vermessen: AB = 40 m, BC = 25 m, CD = 30 m, DA = 35 m. Zusätzlich hat man die Diagonale AC = 45 m gemessen. Sie teilt das Grundstück in zwei Dreiecke.<br>Für den Flächeninhalt eines Dreiecks aus zwei Seiten und dem eingeschlossenen Winkel gilt: A = ½ · a · b · sin γ.
 
+*Profi-Modus:* nur Teilaufgabe d) mit dem Text „Profi-Modus: Berechne direkt den Flächeninhalt des ganzen Grundstücks.“. Richtig gelöst zählt die ganze Aufgabe.
+
 **a) ★★** Berechne den Innenwinkel bei B im Dreieck ABC.
 
 - Lösung: **84,26 °** (Kosinussatz: Winkel (SSS))
-- Lösungsweg: cos B = (40² + 25² − 45²) / (2 · 40 · 25) = (1600 + 625 − 2025) / 2000 = 0,1<br>Winkel bei B ≈ 84,26°
+- Lösungsweg: cos B = (40² + 25² − 45²) / (2 · 40 · 25) = (1600 + 625 − 2025) / 2000 = 200 / 2000 ≈ 0,1000<br>Winkel bei B ≈ 84,26°
 - Hilfe 1: Im Dreieck ABC kennst du alle drei Seiten. Welche liegt dem Winkel bei B gegenüber?
 - Hilfe 2: cos B = (AB² + BC² − AC²) / (2 · AB · BC)
 
@@ -524,9 +623,13 @@ Ein viereckiges Grundstück ABCD wurde vermessen: AB = 40 m, BC = 25 m, CD = 30 
 **d) ★★★** Berechne den Flächeninhalt des ganzen Grundstücks.
 
 - Lösung: **1.021,9 m²** (Flächeninhalt mit dem Sinus)
-- Lösungsweg: A₂ = ½ · 30 · 35 · sin 87,27° ≈ 524,40 m²<br>A = A₁ + A₂ ≈ 497,49 + 524,40 ≈ 1 021,90 m²
+- Lösungsweg: A₂ = ½ · 30 · 35 · sin 87,27° ≈ 524,40 m²<br>A = A₁ + A₂ ≈ 497,49 + 524,40 ≈ 1 021,90 m²
 - Hilfe 1: Berechne zuerst die Fläche des Dreiecks ACD wie in b.
 - Hilfe 2: A₂ = ½ · CD · DA · sin D, dann A₁ + A₂.
+
+*Zahlensatz B:* Ein viereckiges Grundstück ABCD wurde vermessen: AB = 36 m, BC = 28 m, CD = 32 m, DA = 30 m. Zusätzlich hat man die Diagonale AC = 44 m gemessen. Sie teilt das Grundstück in zwei Dreiecke.<br>Für den Flächeninhalt eines Dreiecks aus zwei Seiten und dem eingeschlossenen Winkel gilt: A = ½ · a · b · sin γ.<br>Lösungen: a) 85,9 ° · b) 502,71 m² · c) 90,36 ° · d) 982,7 m²
+
+*Zahlensatz C:* Ein viereckiges Grundstück ABCD wurde vermessen: AB = 50 m, BC = 30 m, CD = 35 m, DA = 40 m. Zusätzlich hat man die Diagonale AC = 55 m gemessen. Sie teilt das Grundstück in zwei Dreiecke.<br>Für den Flächeninhalt eines Dreiecks aus zwei Seiten und dem eingeschlossenen Winkel gilt: A = ½ · a · b · sin γ.<br>Lösungen: a) 82,82 ° · b) 744,12 m² · c) 94,1 ° · d) 1.442,33 m²
 
 ### 14. Zwei Dreiecke auf einmal ★★★
 
@@ -570,9 +673,15 @@ Gegeben sind a = 6 cm, b = 8 cm und α = 35°. Der Winkel α liegt nicht zwische
 - Hilfe 1: Eine Seitenlänge muss positiv sein. Sind beide Lösungen positiv?
 - Hilfe 2: Am Sinussatz hast du gesehen: Bei SsW kann es zwei Dreiecke geben, wenn die Seite gegenüber dem gegebenen Winkel die kürzere ist.
 
+*Zahlensatz B:* Gegeben sind a = 5 cm, b = 7 cm und α = 40°. Der Winkel α liegt nicht zwischen a und b (Fall SsW). Trotzdem kannst du den Kosinussatz a² = b² + c² − 2bc · cos α ansetzen. Er wird zu einer quadratischen Gleichung für die unbekannte Seite c.<br>Lösungen: a) -10,72 · b) 24 · c) 7,54 cm · d) 3,18 cm · e) zwei, denn beide Lösungen sind positiv
+
+*Zahlensatz C:* Gegeben sind a = 7 cm, b = 10 cm und α = 38°. Der Winkel α liegt nicht zwischen a und b (Fall SsW). Trotzdem kannst du den Kosinussatz a² = b² + c² − 2bc · cos α ansetzen. Er wird zu einer quadratischen Gleichung für die unbekannte Seite c.<br>Lösungen: a) -15,76 · b) 51 · c) 11,21 cm · d) 4,55 cm · e) zwei, denn beide Lösungen sind positiv
+
 ### 15. Der Schusswinkel ★★★
 
 Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L beträgt 16 m, zum rechten Torpfosten R 19 m. Das Tor ist 7,32 m breit. Unter welchem Winkel sieht sie das Tor?
+
+*Profi-Modus:* nur Teilaufgabe c) mit dem Text „Profi-Modus: Berechne direkt die Entfernung der Spielerin von der Tormitte M.“. Richtig gelöst zählt die ganze Aufgabe.
 
 **a) ★★** Berechne den Schusswinkel ∠LSR.
 
@@ -594,4 +703,8 @@ Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L bet
 - Lösungsweg: LM = 7,32 m : 2 = 3,66 m<br>SM² = 16² + 3,66² − 2 · 16 · 3,66 · cos 102,68° ≈ 295,10<br>SM ≈ 17,18 m
 - Hilfe 1: Betrachte das Dreieck SLM. LM ist die halbe Torbreite, den Winkel bei L kennst du aus b.
 - Hilfe 2: SM² = 16² + 3,66² − 2 · 16 · 3,66 · cos(∠SLR)
+
+*Zahlensatz B:* Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L beträgt 14 m, zum rechten Torpfosten R 18 m. Das Tor ist 7,32 m breit. Unter welchem Winkel sieht sie das Tor?<br>Lösungen: a) 22,27 ° · b) 111,29 ° · c) 15,7 m
+
+*Zahlensatz C:* Eine Fußballspielerin steht im Punkt S. Ihr Abstand zum linken Torpfosten L beträgt 18 m, zum rechten Torpfosten R 20 m. Das Tor ist 7,32 m breit. Unter welchem Winkel sieht sie das Tor?<br>Lösungen: a) 21,39 ° · b) 94,88 ° · c) 18,67 m
 

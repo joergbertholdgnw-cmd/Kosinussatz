@@ -10,6 +10,12 @@ Lernapp mit 15 aufeinander aufbauenden Aufgaben zum Kosinussatz. Sie richtet sic
 - Jede Teilaufgabe hat zwei gestufte Hilfen. Rechenaufgaben werden mit ±1 % Toleranz geprüft (zwei Versuche), Auswahlfragen mit einem Versuch.
 - **„Zeige mir den Lösungsweg“**: Auf Wunsch zeigt die App den vollständigen Lösungsweg einer Teilaufgabe. Die Teilaufgabe zählt dann als nicht gelöst, und die ganze Aufgabe wird im Adminbereich als **„✗ LW“ (nicht gelöst, Lösungsweg angesehen)** gekennzeichnet. Nach der eigenen Antwort (richtig oder nach zwei Fehlversuchen) kann der Lösungsweg ohne Folgen nachgelesen werden.
 - Wer zweimal beim selben Thema scheitert, bekommt eine Merkkarte zur Wiederholung.
+- **Parallelaufgaben:** Jede Aufgabe hat drei Zahlensätze (A, B, C). „Mit neuen Zahlen neu rechnen“ startet die Aufgabe mit dem nächsten Zahlensatz. Liegt das Ergebnis unter 50 % oder wurde ein Lösungsweg angesehen, schlägt die App zuerst dieselbe Aufgabe mit neuen Zahlen vor (bis zum 3. Durchgang). Der Adminbereich zeigt den Zahlensatz beim Durchgang an und prüft die Eingaben gegen die passenden Sollwerte.
+- **Erst schätzen:** Bei den SWS-Aufgaben 2, 5 und 12 schätzen die Lernenden vor dem Rechnen, ob die gesuchte Seite kürzer oder länger als beim rechten Winkel ist (ohne Wertung).
+- **Ausprobieren und begründen (Aufgabe 3):** Ein Schieberegler öffnet das „Gelenk“; Skizze und Längenbalken zeigen ohne Zahlen, wie c vom Winkel abhängt. In Teilaufgabe f) schreiben die Lernenden eine Begründung, vergleichen sie mit einer Musterlösung samt Kriterien und schätzen sich selbst ein (passt / teilweise / fehlt noch einiges). In der Google-Tabelle werden nur die ersten 30 Zeichen der Begründung gespeichert.
+- **Herleitung (Aufgabe 10):** Der Kosinussatz wird mit der Höhe im Dreieck schrittweise aus dem Satz des Pythagoras hergeleitet.
+- **Profi-Modus (Aufgaben 12, 13, 15):** Wer sich sicher fühlt, rechnet nur die Endfrage. Ist sie richtig, zählt die ganze Aufgabe als gelöst (im Adminbereich: „im Profi-Modus übersprungen“). Klappt es nicht, geht es Schritt für Schritt weiter.
+- Für diese Erweiterungen muss das Apps Script **nicht** neu bereitgestellt werden.
 - Anmeldung, Gerätebindung, Abmelden und Adminbereich funktionieren wie in der App „Körperberechnungen mit Sternen“.
 
 ## Einrichtung (einmalig, etwa 10 Minuten)
